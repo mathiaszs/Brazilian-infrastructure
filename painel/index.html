@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Fluxos do Brasil</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Mapa do que sai e entra no Brasil: por onde passa, de que estado vem, quanto vale e quanto pesa.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400..900&display=swap">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+<header class="topo">
+  <p class="marca">Fluxos do Brasil</p>
+  <form class="filtros" id="filtros" aria-label="Filtros do painel">
+    <fieldset class="seg">
+      <legend class="so-leitor">Sentido</legend>
+      <label><input type="radio" name="sentido" id="f-exp" value="exp" checked><span>Exportação</span></label>
+      <label><input type="radio" name="sentido" id="f-imp" value="imp"><span>Importação</span></label>
+    </fieldset>
+    <select id="f-produto" aria-label="Produto"></select>
+    <select id="f-modal" aria-label="Transporte"></select>
+    <select id="f-periodo" aria-label="Período"></select>
+  </form>
+</header>
+
+<main>
+  <p class="aviso" id="aviso" hidden><strong>Dados simulados.</strong> Os números desta tela são inventados, só para testar o painel. Rode <code>python3 coletar.py</code> para carregar os dados oficiais.</p>
+
+  <section class="heroi" aria-label="Mapa de fluxos">
+    <div class="titulo">
+      <h1 id="achado">Carregando os fluxos…</h1>
+      <p id="resumo"></p>
+      <button type="button" class="limpa" id="limpa" hidden>Voltar para o Brasil inteiro</button>
+    </div>
+
+    <div class="mar"><div class="carta" id="carta">
+      <svg id="mapa" role="group" aria-label="Mapa do Brasil com os maiores fluxos"></svg>
+      <div class="zoom" id="zoom">
+        <button type="button" data-zoom="1.6" aria-label="Aproximar o mapa">+</button>
+        <button type="button" data-zoom="0.625" aria-label="Afastar o mapa">−</button>
+        <button type="button" data-zoom="0" aria-label="Mostrar o Brasil inteiro" id="zoom-tudo" hidden>Tudo</button>
+      </div>
+      <div class="legenda" id="legenda">
+        <ul id="legenda-modais"></ul>
+        <p id="legenda-largura"></p>
+        <label class="caixa"><input type="checkbox" id="f-roubo"><span>Roubos de carga por estado</span></label>
+        <ul id="legenda-roubo" hidden></ul>
+      </div>
+      <div class="dica" id="dica" role="status" hidden></div>
+    </div></div>
+
+    <div class="listas" id="listas"></div>
+  </section>
+
+  <section class="faixa" id="sec-produtos">
+    <div class="cabeca">
+      <div>
+        <h2 id="t-produtos">Quanto vale cada quilo</h2>
+        <p id="s-produtos"></p>
+      </div>
+      <label class="campo"><span>Ordenar por</span>
+        <select id="f-ordem">
+          <option value="quilo">Valor por quilo</option>
+          <option value="valor">Valor total</option>
+          <option value="var">Maior alta</option>
+          <option value="queda">Maior queda</option>
+        </select></label>
+    </div>
+    <table class="produtos" id="produtos" aria-labelledby="t-produtos"></table>
+    <button type="button" class="mais" id="mais-produtos"></button>
+  </section>
+
+  <section class="faixa agua" id="sec-meses">
+    <h2 id="t-meses"></h2>
+    <p id="s-meses"></p>
+    <div class="grafico"><svg id="meses" role="img" aria-labelledby="t-meses"></svg><div class="dica" id="dica-meses" hidden></div></div>
+    <details><summary>Ver os números mês a mês</summary><div class="rolagem"><table class="simples" id="tab-meses"></table></div></details>
+  </section>
+
+  <section class="faixa" id="sec-risco">
+    <h2 id="t-risco"></h2>
+    <p id="s-risco"></p>
+    <ul class="chaves"><li><i class="k-valor"></i><span id="k-valor"></span></li><li><i class="k-roubo"></i>Roubos de carga registrados</li></ul>
+    <table class="risco" id="risco" aria-labelledby="t-risco"></table>
+  </section>
+
+  <section class="faixa" id="sec-tabela">
+    <div class="cabeca">
+      <div>
+        <h2>Todos os fluxos</h2>
+        <p id="s-tabela"></p>
+      </div>
+      <button type="button" class="botao" id="copiar">Copiar tabela</button>
+    </div>
+    <div class="rolagem"><table class="simples fluxos" id="tabela"></table></div>
+    <button type="button" class="mais" id="mais-fluxos"></button>
+  </section>
+
+  <section class="faixa agua sobre">
+    <h2>Como ler este painel</h2>
+    <div class="colunas">
+      <div>
+        <h3>De onde vêm os números</h3>
+        <p>Exportação e importação são do <a href="https://comexstat.mdic.gov.br/">Comex Stat</a>, a base oficial do MDIC, atualizada todo mês. <span id="conferencia"></span></p>
+        <p>Os roubos de carga são do Anuário Brasileiro de Segurança Pública, pela <a href="https://basedosdados.org/">Base dos Dados</a>. O último ano disponível ali é 2021. Contam qualquer carga roubada, não só a de comércio exterior.</p>
+      </div>
+      <div>
+        <h3>O que fica de fora</h3>
+        <p>O comércio só entre estados. Um caminhão de eletrônicos de Manaus para São Paulo, por exemplo, não aparece: esse registro está em notas fiscais, protegidas por sigilo.</p>
+        <p>Também não há carga individual, transportadora, rota nem horário. Tudo aqui é soma de um ano inteiro.</p>
+      </div>
+      <div>
+        <h3>Cuidados na leitura</h3>
+        <p>Na exportação, o estado é onde o produto foi feito. Na importação, é onde fica a empresa que importou, que nem sempre é onde a carga será usada.</p>
+        <p>As linhas ligam o centro do estado ao porto, aeroporto ou fronteira. Não são o caminho percorrido.</p>
+        <p>Valores em dólar, sem frete nem seguro (FOB).</p>
+      </div>
+    </div>
+    <p class="rodape" id="rodape"></p>
+  </section>
+</main>
+
+<script src="geo.js"></script>
+<script src="dados.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

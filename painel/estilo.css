@@ -1,0 +1,254 @@
+/* Cores tiradas das cartas náuticas: mar claro, terra quase branca, tinta escura.
+   Os três modais foram validados para daltonismo e contraste nos dois temas. */
+:root {
+  color-scheme: light dark;
+  --mar: light-dark(#bfe3ee, #0b1a22);
+  --grade: light-dark(#9fcfdd, #16303c);
+  --terra: light-dark(#fbfbf2, #1b2d36);
+  --divisa: light-dark(#c3ccc0, #32474f);
+  --vizinho: light-dark(#dfe8dc, #12232b);
+  --fundo: light-dark(#fbfbf2, #12222a);
+  --campo: light-dark(#ffffff, #1b2d36);
+  --tinta: light-dark(#13242e, #e9f0f1);
+  --tinta2: light-dark(#4a5d68, #a6b7be);
+  --linha: light-dark(#d9dfd4, #2b3f49);
+  --barra: light-dark(#13242e, #06121a);
+  --neutro: light-dark(#5b7480, #7f98a3);
+  --agua: light-dark(#1a5fc4, #4a9df0);
+  --ar: light-dark(#d6127e, #ee5aa6);
+  --terrestre: light-dark(#a8551b, #c98a2b);
+  --outros: light-dark(#67767f, #8d9aa1);
+  --roubo: light-dark(#b28600, #d9b13c);
+  --roubo1: light-dark(#fbfbf2, #1b2d36);
+  --roubo2: light-dark(#f6e6a8, #4a4726);
+  --roubo3: light-dark(#ecc84e, #7d6a1c);
+  font-synthesis: none;
+}
+:root[data-theme="light"] { color-scheme: light }
+:root[data-theme="dark"] { color-scheme: dark }
+
+* { box-sizing: border-box; min-width: 0 }
+body { margin: 0; background: var(--fundo); color: var(--tinta); font: 16px/1.5 Overpass, "Segoe UI", system-ui, sans-serif; overflow-x: clip }
+h1, h2, h3, p, ul, table, fieldset { margin: 0; padding: 0 }
+ul { list-style: none }
+fieldset { border: 0 }
+button, select, input { font: inherit; color: inherit }
+button { cursor: pointer }
+a { color: inherit; text-underline-offset: 3px }
+:focus-visible { outline: 3px solid var(--agua); outline-offset: 2px }
+[hidden] { display: none !important }
+.so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+
+/* Barra de filtros */
+.topo { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; padding: 12px max(20px, 2vw); background: var(--barra); color: #f3f7f7; position: sticky; top: 0; z-index: 5 }
+.topo :focus-visible { outline-color: #fff }
+.marca { font-size: 20px; font-weight: 800; letter-spacing: -.01em; margin-right: auto }
+.filtros { display: flex; flex-wrap: wrap; align-items: center; gap: 10px }
+.seg { display: flex; border: 1px solid #5d727d; border-radius: 6px; overflow: hidden }
+.seg label { position: relative; cursor: pointer }
+.seg input { position: absolute; inset: 0; opacity: 0; cursor: pointer; margin: 0 }
+.seg span { display: flex; align-items: center; height: 42px; padding: 3px 14px 0; font-weight: 600 }
+.seg input:checked + span { background: #f3f7f7; color: #13242e }
+.seg input:focus-visible + span { outline: 3px solid #fff; outline-offset: -3px }
+.campo { display: flex; align-items: center; gap: 8px }
+.campo > span { font-size: 15px; color: var(--tinta2) }
+select { appearance: none; height: 44px; max-width: 290px; padding: 3px 34px 0 12px; border: 1px solid #5d727d; border-radius: 6px; background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23b9c8ce' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E") right 12px center no-repeat; font-weight: 600; text-overflow: ellipsis }
+select option { color: #13242e; background: #fff }
+.campo select { border-color: var(--tinta2) }
+
+.aviso { padding: 10px max(20px, 2vw); background: #ffd84d; color: #1a1a1a }
+
+/* Mapa e coluna de leitura */
+.heroi { display: grid; grid-template: "carta titulo" auto "carta listas" 1fr / minmax(0, 1fr) clamp(360px, 33vw, 470px); background: var(--fundo) }
+.titulo { grid-area: titulo; padding: 26px 28px 0 }
+.listas { grid-area: listas; padding: 22px 28px 30px; display: grid; gap: 26px; align-content: start }
+.mar { grid-area: carta; background: var(--mar) }
+.carta { position: sticky; top: 68px; height: calc(100vh - 68px); min-height: 540px; overflow: hidden }
+.carta svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; user-select: none; -webkit-user-select: none }
+h1 { font-size: clamp(28px, 2.7vw, 38px); line-height: 1.06; font-weight: 800; letter-spacing: -.018em; text-wrap: balance }
+#resumo { margin-top: 12px; color: var(--tinta2) }
+#resumo strong { color: var(--tinta); font-weight: 700 }
+.limpa { margin-top: 12px; height: 40px; padding: 3px 14px 0; border: 1px solid var(--tinta2); border-radius: 6px; background: none; font-weight: 600 }
+
+/* Desenho do mapa */
+.grade { fill: none; stroke: var(--grade); stroke-width: 1; vector-effect: non-scaling-stroke }
+.vizinho { fill: var(--vizinho) }
+.uf { fill: var(--terra); stroke: var(--divisa); stroke-width: 1; vector-effect: non-scaling-stroke; cursor: pointer }
+.uf:hover, .uf.ativo { stroke: var(--tinta); stroke-width: 1.6 }
+.r2 { fill: var(--roubo2) } .r3 { fill: var(--roubo3) }
+.rota { fill-opacity: .68; stroke: var(--terra); stroke-width: .6; stroke-opacity: .7 }
+.rota-alvo { fill: none; stroke: transparent; cursor: pointer }
+.rota.apagada { fill-opacity: .1; stroke-opacity: 0 }
+.rota.acesa { fill-opacity: 1 }
+.no { stroke: var(--terra); stroke-width: 2; cursor: pointer }
+.no-alvo { fill: transparent; cursor: pointer }
+.no-grupo { outline: none }
+.no-grupo:focus-visible .no, .no-grupo.ativo .no { stroke: var(--tinta); stroke-width: 3 }
+.no-grupo.apagado { opacity: .25 }
+.origem { fill: var(--tinta); fill-opacity: .55; pointer-events: none }
+.sigla, .pais, .oceano, .coord { pointer-events: none; font-size: 12px; fill: var(--tinta2) }
+.sigla { text-anchor: middle; paint-order: stroke; stroke: var(--terra); stroke-width: 3px; stroke-linejoin: round }
+.pais { font-size: 13px; text-anchor: middle; opacity: .8 }
+.oceano { font-size: 15px; font-style: italic; text-anchor: middle; opacity: .75; letter-spacing: .02em }
+.coord { opacity: .7 }
+.coord.dir { text-anchor: end }
+.rotulo { pointer-events: none; font-size: 14.5px; font-weight: 700; fill: var(--tinta); paint-order: stroke; stroke: var(--halo, var(--mar)); stroke-width: 4px; stroke-linejoin: round }
+.rotulo tspan { font-weight: 500 }
+.guia { stroke: var(--tinta); stroke-width: 1; fill: none; pointer-events: none }
+.f-agua { fill: var(--agua) } .f-ar { fill: var(--ar) } .f-terra { fill: var(--terrestre) } .f-outros { fill: var(--outros) }
+.b-agua { background: var(--agua) } .b-ar { background: var(--ar) } .b-terra { background: var(--terrestre) } .b-outros { background: var(--outros) }
+
+.zoom { position: absolute; top: 14px; left: 14px; display: flex; flex-direction: column; gap: 6px }
+.zoom button { min-width: 44px; height: 44px; padding: 3px 8px 0; border: 1px solid var(--tinta2); border-radius: 6px; background: var(--campo); font-size: 22px; font-weight: 600; line-height: 1 }
+.zoom #zoom-tudo { font-size: 14px }
+.legenda { position: absolute; left: 14px; bottom: 14px; padding: 12px 14px 10px; background: var(--campo); border: 1px solid var(--tinta2); border-radius: 6px; font-size: 14px; line-height: 1.35; display: grid; gap: 7px; max-width: 262px }
+.legenda ul { display: grid; gap: 4px }
+.legenda li { display: flex; align-items: center; gap: 9px }
+.legenda li i { flex: none; width: 24px; height: 9px; border-radius: 2px }
+#legenda-roubo i { height: 14px; border: 1px solid var(--divisa) }
+#legenda-largura { color: var(--tinta2) }
+.caixa { display: flex; align-items: center; gap: 9px; min-height: 32px; border-top: 1px solid var(--linha); padding-top: 7px; cursor: pointer }
+.caixa input { width: 18px; height: 18px; margin: 0; accent-color: var(--tinta); flex: none }
+
+.dica { position: absolute; z-index: 3; top: 0; left: 0; max-width: 270px; padding: 10px 13px; border-radius: 6px; background: var(--tinta); color: var(--fundo); font-size: 14px; line-height: 1.4; pointer-events: none }
+.dica b { display: block; font-size: 17px; font-weight: 800; line-height: 1.25 }
+.dica .chave { display: inline-block; width: 14px; height: 3px; border-radius: 2px; margin-right: 7px; vertical-align: middle }
+
+/* Listas */
+.bloco h2 { font-size: 17px; font-weight: 700; margin-bottom: 8px }
+.bloco .nota { font-size: 14px; color: var(--tinta2); margin-top: 6px }
+.item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; width: 100%; padding: 7px 0 8px; border: 0; background: none; text-align: left; line-height: 1.3 }
+button.item:hover .nome { text-decoration: underline; text-underline-offset: 3px }
+.item .nome { font-weight: 500 }
+.item .val { font-variant-numeric: tabular-nums; white-space: nowrap }
+.item .val small { font-size: 14px; color: var(--tinta2); display: inline-block; min-width: 3.4em; text-align: right }
+.item .trilho { grid-column: 1 / -1; height: 6px }
+.item .trilho i { display: block; height: 100%; min-width: 2px; border-radius: 0 3px 3px 0 }
+.b-neutro { background: var(--neutro) }
+.mais { margin-top: 10px; height: 44px; padding: 3px 16px 0; border: 1px solid var(--tinta2); border-radius: 6px; background: none; font-weight: 600 }
+.bloco .mais { height: 38px; font-size: 15px; padding: 3px 12px 0; margin-top: 6px }
+
+.pilhas { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 12px; align-items: center; font-size: 15px }
+.pilha { display: flex; gap: 2px; height: 28px }
+.pilha i { display: flex; align-items: center; border-radius: 4px; padding: 3px 8px 0; font-style: normal; font-weight: 700; font-size: 14px; color: #fff; min-width: 2px; white-space: nowrap }
+.pilha i.fino { padding: 0 }
+.pilha i.apagada { opacity: .25 }
+:root[data-theme="dark"] .pilha i { color: #0b1a22 }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pilha i { color: #0b1a22 } }
+
+/* Seções */
+.faixa { padding: clamp(36px, 4.5vw, 64px) max(20px, calc((100vw - 1240px) / 2)) }
+.faixa.agua { background: var(--mar) }
+.faixa h2 { font-size: clamp(24px, 2.4vw, 32px); font-weight: 800; line-height: 1.12; letter-spacing: -.015em; text-wrap: balance }
+.faixa > p, .cabeca p { color: var(--tinta2); max-width: 68ch; margin-top: 8px }
+.faixa.agua > p { color: light-dark(#34505d, #a6b7be) }
+.cabeca { display: flex; flex-wrap: wrap; gap: 14px 32px; align-items: end; justify-content: space-between }
+.botao { height: 44px; padding: 3px 18px 0; border: 0; border-radius: 6px; background: var(--tinta); color: var(--fundo); font-weight: 700 }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums }
+th { text-align: left; font-weight: 600 }
+
+.produtos { margin-top: 22px; table-layout: fixed }
+.produtos thead th:nth-child(1) { width: 27% } .produtos thead th:nth-child(3) { width: 13% } .produtos thead th:nth-child(4) { width: 10% }
+.produtos thead th { font-size: 14px; color: var(--tinta2); padding: 0 0 8px; vertical-align: bottom }
+.produtos .num { text-align: right; white-space: nowrap; padding-left: 20px }
+.produtos tbody tr { border-top: 1px solid var(--linha) }
+.produtos tbody tr.ativo { background: light-dark(#e3f1f3, #1d333d) }
+.produtos tbody th button { width: 100%; min-height: 44px; padding: 5px 12px 2px 8px; border: 0; background: none; text-align: left; font-weight: 600; line-height: 1.25 }
+.produtos tbody th button:hover { text-decoration: underline; text-underline-offset: 3px }
+.regua { position: relative; height: 44px }
+.regua u { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--linha) }
+.regua i { position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50% }
+.regua span { position: absolute; top: 50%; transform: translateY(-46%); white-space: nowrap; padding: 0 14px; background: linear-gradient(var(--fundo), var(--fundo)) content-box }
+.ativo .regua span { background: none }
+.eixo { position: relative; height: 20px }
+.eixo span { position: absolute; bottom: 0; transform: translateX(-50%); white-space: nowrap }
+.produtos .total { color: var(--tinta2) }
+
+.grafico { position: relative; margin-top: 22px }
+.grafico svg { display: block; width: 100%; height: 300px; touch-action: pan-y }
+.grafico text { font-size: 14px; fill: light-dark(#34505d, #a6b7be); font-variant-numeric: tabular-nums }
+.grafico .fim { font-weight: 700; fill: var(--tinta); font-size: 16px }
+.gl { stroke: light-dark(#9fcfdd, #1d3a47); stroke-width: 1 }
+.base { stroke: light-dark(#5f8796, #4a6874); stroke-width: 1 }
+.serie { fill: none; stroke: var(--tinta); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round }
+.area { fill: var(--tinta); fill-opacity: .08 }
+.mira { stroke: var(--tinta); stroke-width: 1 }
+.ponto { fill: var(--tinta); stroke: var(--mar); stroke-width: 2 }
+details { margin-top: 14px }
+summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center }
+summary::before { content: "+"; width: 1.2em; font-weight: 800 }
+details[open] summary::before { content: "−" }
+#sec-meses .rolagem { max-height: 420px; overflow: auto }
+
+.rolagem { overflow-x: auto }
+.simples { margin-top: 14px }
+.simples th, .simples td { padding: 10px 16px 7px 0; border-bottom: 1px solid var(--linha); vertical-align: top }
+.agua .simples th, .agua .simples td { border-color: var(--grade) }
+.simples .num { text-align: right; white-space: nowrap }
+.simples thead th { font-size: 14px; color: var(--tinta2) }
+.simples thead button { border: 0; background: none; padding: 6px 0; font-weight: 600; color: inherit }
+.simples thead button[aria-pressed="true"] { color: var(--tinta); text-decoration: underline; text-underline-offset: 4px }
+.simples td small { display: block; color: var(--tinta2); font-size: 14px }
+.simples .chave { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 7px }
+.so-cel { display: none }
+
+.chaves { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 18px; font-size: 15px }
+.chaves li { display: flex; align-items: center; gap: 9px }
+.chaves i { width: 18px; height: 10px; border-radius: 2px }
+.k-valor { background: var(--tinta) } .k-roubo { background: var(--roubo) }
+.risco { margin-top: 12px }
+.risco th { width: 190px; font-weight: 600; padding: 9px 12px 6px 0; vertical-align: middle }
+.risco tr { border-top: 1px solid var(--linha) }
+.risco td { padding: 9px 0 }
+.par { display: grid; gap: 3px }
+.par div { display: flex; align-items: center; gap: 9px; height: 18px; font-size: 14px; line-height: 1 }
+.par i { height: 11px; border-radius: 0 4px 4px 0; min-width: 2px; flex: none }
+.par span { padding-top: 3px }
+
+.colunas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 26px 44px; margin-top: 20px }
+.colunas h3 { font-size: 18px; font-weight: 700; margin-bottom: 6px }
+.colunas p + p { margin-top: 10px }
+.rodape { margin-top: 30px !important; font-size: 15px }
+
+@media (max-width: 1080px) {
+  .topo { position: static }
+  .filtros { flex: 1 1 100% }
+  .filtros select { flex: 1 1 140px }
+  .carta { top: 0; height: min(100vh, 860px) }
+}
+@media (max-width: 900px) {
+  .heroi { grid-template: "titulo" "carta" "listas" / minmax(0, 1fr) }
+  .titulo { padding: 22px 20px 20px }
+  .carta { position: relative; height: clamp(430px, 104vw, 720px); min-height: 0 }
+  .listas { padding: 26px 20px 34px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 28px 36px }
+  .listas .bloco:first-child { grid-column: 1 / -1 }
+}
+@media (max-width: 640px) {
+  .topo { gap: 10px 12px }
+  .filtros { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px }
+  .filtros select { width: 100%; max-width: none }
+  .seg, #f-produto { grid-column: 1 / -1 }
+  .seg label { flex: 1 }
+  .seg span { justify-content: center }
+  .legenda { position: static; max-width: none; border: 0; border-radius: 0; padding: 14px 20px 10px }
+  .legenda #legenda-modais { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)) }
+  .carta { height: auto; overflow: visible }
+  .carta svg { position: static; height: 108vw }
+  .dica { max-width: 230px }
+  .produtos thead { display: none }
+  .produtos tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; padding: 8px 8px 4px; align-items: center }
+  .produtos tbody th button { padding-left: 0; min-height: 40px }
+  .produtos .num { padding-left: 12px; font-size: 15px }
+  .produtos .escala { grid-column: 1 / -1; order: 1 }
+  .regua { height: 32px }
+  .risco th { width: 92px; font-size: 15px }
+  .simples th, .simples td { padding-right: 10px; font-size: 15px }
+  .simples td:last-child, .simples th:last-child { padding-right: 0 }
+  .so-larga { display: none }
+  .so-cel { display: inline }
+  .simples small.so-cel { display: block }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rota, .no-grupo { transition: fill-opacity .18s, opacity .18s }
+  html { scroll-behavior: smooth }
+}

@@ -1,0 +1,103 @@
+id;nome;curto;tipo;uf;lat;lon;urfs
+santos;Porto de Santos;Santos;porto;SP;-23.955;-46.310;817800 810600 810603
+guarulhos;Aeroporto de Guarulhos;Guarulhos;aeroporto;SP;-23.435;-46.473;817600
+viracopos;Aeroporto de Viracopos;Viracopos;aeroporto;SP;-23.007;-47.134;817700
+sao_sebastiao;Porto de São Sebastião;São Sebastião;porto;SP;-23.810;-45.400;815300 812700 812051
+sjcampos;Alfândega de São José dos Campos;São José dos Campos;interior;SP;-23.200;-45.880;812000
+sao_paulo;Alfândega de São Paulo;São Paulo;interior;SP;-23.550;-46.633;815500 817900 810100 811100 811300 811401 811404
+campinas;Alfândega de Campinas;Campinas;interior;SP;-22.905;-47.060;810400 812400 811200 811201 812500 811000
+interior_sp;Alfândegas do interior de São Paulo;Interior de SP;interior;SP;-21.200;-48.500;810300 810303 810500 810700 810800 810803 810900 810904 812200 812300
+rio;Porto do Rio de Janeiro;Rio de Janeiro;porto;RJ;-22.890;-43.200;717600 715400 710100 710600 710300 710301
+galeao;Aeroporto do Galeão;Galeão;aeroporto;RJ;-22.810;-43.250;717700
+itaguai;Porto de Itaguaí;Itaguaí;porto;RJ;-22.930;-43.830;717800
+angra;Porto de Angra dos Reis;Angra dos Reis;porto;RJ;-23.010;-44.310;715300 710504
+niteroi;Porto de Niterói;Niterói;porto;RJ;-22.880;-43.120;710200
+macae;Porto de Macaé;Macaé;porto;RJ;-22.380;-41.770;715500 710252 710451 711000 710203
+acu;Campos dos Goytacazes e Porto do Açu;Porto do Açu;porto;RJ;-21.830;-41.000;710251 710400
+volta_redonda;Alfândega de Volta Redonda;Volta Redonda;interior;RJ;-22.520;-44.100;710500
+vitoria;Porto de Vitória;Vitória;porto;ES;-20.300;-40.260;727600 720100
+confins;Aeroporto de Confins;Confins;aeroporto;MG;-19.624;-43.972;617600 617701
+belo_horizonte;Alfândega de Belo Horizonte;Belo Horizonte;interior;MG;-19.920;-43.940;617700 615100 610100 611000
+varginha;Alfândega de Varginha;Varginha;interior;MG;-21.550;-45.430;610600
+interior_mg;Alfândegas do interior de Minas;Interior de MG;interior;MG;-19.750;-47.930;610300 610301 610400 610500 610900
+brasilia;Aeroporto de Brasília;Brasília;aeroporto;DF;-15.870;-47.918;117600 110100
+goias;Alfândega de Goiânia e Anápolis;Goiânia e Anápolis;interior;GO;-16.330;-48.950;120100 120102 120200
+cuiaba;Alfândega de Cuiabá;Cuiabá;interior;MT;-15.600;-56.100;130100 130101
+caceres;Fronteira de Cáceres;Cáceres;fronteira;MT;-16.070;-57.680;130151
+campo_grande;Alfândega de Campo Grande;Campo Grande;interior;MS;-20.470;-54.620;140100
+corumba;Fronteira de Corumbá;Corumbá;fronteira;MS;-19.010;-57.655;147600 145200
+ponta_pora;Fronteira de Ponta Porã;Ponta Porã;fronteira;MS;-22.535;-55.725;147800 145300
+mundo_novo;Fronteira de Mundo Novo;Mundo Novo;fronteira;MS;-23.940;-54.270;147700 145100
+bela_vista;Fronteira de Bela Vista;Bela Vista;fronteira;MS;-22.108;-56.520;147851 145351 140151 140251
+porto_murtinho;Fronteira de Porto Murtinho;Porto Murtinho;fronteira;MS;-21.700;-57.880;147852 145352 140152 140252
+paranagua;Porto de Paranaguá;Paranaguá;porto;PR;-25.500;-48.510;917800 917600 910700
+antonina;Porto de Antonina;Antonina;porto;PR;-25.440;-48.710;917801 917601 915100 910152 910751
+afonso_pena;Aeroporto Afonso Pena (Curitiba);Afonso Pena;aeroporto;PR;-25.532;-49.176;917700 917901 910151
+curitiba;Alfândega de Curitiba;Curitiba;interior;PR;-25.430;-49.270;917900 915200 910100
+foz;Fronteira de Foz do Iguaçu;Foz do Iguaçu;fronteira;PR;-25.520;-54.585;917500 910600 910601
+guaira;Fronteira de Guaíra;Guaíra;fronteira;PR;-24.085;-54.255;917501 910651
+santa_helena;Fronteira de Santa Helena;Santa Helena;fronteira;PR;-24.860;-54.330;917502 910652 910602
+sto_antonio_sudoeste;Fronteira de Santo Antônio do Sudoeste;Santo Antônio do Sudoeste;fronteira;PR;-26.070;-53.725;910351
+interior_pr;Alfândegas do interior do Paraná;Interior do PR;interior;PR;-23.420;-51.930;910200 910300 910400 910500 910506
+itajai;Porto de Itajaí e Navegantes;Itajaí e Navegantes;porto;SC;-26.900;-48.660;927800 925100 920600
+sfs;Porto de São Francisco do Sul e Itapoá;São Francisco do Sul;porto;SC;-26.240;-48.640;927700 920251
+imbituba;Porto de Imbituba;Imbituba;porto;SC;-28.230;-48.650;927502 927601 925251 920151
+florianopolis;Aeroporto de Florianópolis;Florianópolis;aeroporto;SC;-27.670;-48.550;927501 927600 920153 927500 925200 920100
+dionisio;Fronteira de Dionísio Cerqueira;Dionísio Cerqueira;fronteira;SC;-26.255;-53.640;927900 920351
+interior_sc;Alfândegas do interior de Santa Catarina;Interior de SC;interior;SC;-26.300;-48.850;920200 920203 920205 920102
+rio_grande;Porto de Rio Grande;Rio Grande;porto;RS;-32.060;-52.090;1017700 1010500
+porto_alegre;Porto e aeroporto de Porto Alegre;Porto Alegre;aeroporto;RS;-29.995;-51.170;1017600 1017800 1017801 1015400
+pelotas;Porto de Pelotas;Pelotas;porto;RS;-31.780;-52.330;1010200
+tramandai;Terminal de Tramandaí;Tramandaí;porto;RS;-29.990;-50.130;1010151
+uruguaiana;Fronteira de Uruguaiana;Uruguaiana;fronteira;RS;-29.755;-57.085;1017500 1010900
+sao_borja;Fronteira de São Borja;São Borja;fronteira;RS;-28.660;-56.005;1017503 1010953
+itaqui;Fronteira de Itaqui;Itaqui (RS);fronteira;RS;-29.125;-56.555;1017501 1010951
+porto_maua;Fronteira de Porto Mauá;Porto Mauá;fronteira;RS;-27.570;-54.670;1017504 1010851
+porto_xavier;Fronteira de Porto Xavier;Porto Xavier;fronteira;RS;-27.905;-55.140;1017505 1010852
+barra_quarai;Fronteira de Barra do Quaraí;Barra do Quaraí;fronteira;RS;-30.210;-57.555;1017551 1010954
+quarai;Fronteira de Quaraí;Quaraí;fronteira;RS;-30.385;-56.450;1017502 1010955 1011052
+livramento;Fronteira de Santana do Livramento;Santana do Livramento;fronteira;RS;-30.890;-55.530;1017900 1015600 1010351 1011000 1011001
+bage;Fronteira de Bagé e Aceguá;Bagé;fronteira;RS;-31.330;-54.105;1010253 1011051
+jaguarao;Fronteira de Jaguarão;Jaguarão;fronteira;RS;-32.565;-53.375;1010252
+chui;Fronteira do Chuí;Chuí;fronteira;RS;-33.690;-53.455;1017701 1015300 1015500 1011200
+interior_rs;Alfândegas do interior do Rio Grande do Sul;Interior do RS;interior;RS;-29.170;-51.180;1010103 1010104 1010300 1010600 1010700 1010703 1011100
+salvador;Porto de Salvador;Salvador;porto;BA;-12.960;-38.510;517600 517800 510100
+aratu;Porto de Aratu;Aratu;porto;BA;-12.790;-38.500;517602 510102
+aeroporto_salvador;Aeroporto de Salvador;Aeroporto de Salvador;aeroporto;BA;-12.909;-38.331;517700 517601 517801
+ilheus;Porto de Ilhéus;Ilhéus;porto;BA;-14.780;-39.030;515100 510353 510552 510600 510500
+porto_seguro;Porto Seguro;Porto Seguro;porto;BA;-16.450;-39.060;510352 510551
+conquista;Alfândega de Vitória da Conquista;Vitória da Conquista;interior;BA;-14.860;-40.840;510300
+aracaju;Porto de Aracaju;Aracaju;porto;SE;-10.840;-36.920;520100 520105
+maceio;Porto de Maceió;Maceió;porto;AL;-9.680;-35.725;440151 440100
+suape;Porto de Suape;Suape;porto;PE;-8.395;-34.960;417800 417902
+recife;Porto do Recife;Recife;porto;PE;-8.055;-34.870;417600 417900 415100 410100 410102
+aeroporto_recife;Aeroporto do Recife;Aeroporto do Recife;aeroporto;PE;-8.126;-34.923;417700 417901
+petrolina;Alfândega de Petrolina;Petrolina;interior;PE;-9.390;-40.500;410300 410251
+cabedelo;Porto de Cabedelo;Cabedelo;porto;PB;-6.970;-34.840;430151 430100
+natal;Porto e aeroporto de Natal;Natal;porto;RN;-5.775;-35.205;420154 420100 420152
+areia_branca;Porto de Areia Branca;Areia Branca;porto;RN;-4.950;-37.140;420151 420153 420252 420200
+pecem;Porto do Pecém;Pecém;porto;CE;-3.535;-38.795;317800 317902 317602
+fortaleza;Porto de Fortaleza;Fortaleza;porto;CE;-3.715;-38.477;317600 317900 310100
+aeroporto_fortaleza;Aeroporto de Fortaleza;Aeroporto de Fortaleza;aeroporto;CE;-3.776;-38.533;317700 317901 317601
+teresina;Alfândega de Teresina;Teresina;interior;PI;-5.090;-42.800;330100
+sao_luis;Porto de São Luís (Itaqui e Ponta da Madeira);São Luís;porto;MA;-2.570;-44.370;317903 327600 325100 320151 320100
+barcarena;Porto de Barcarena (Vila do Conde);Barcarena;porto;PA;-1.545;-48.750;217802 217602 210151
+belem;Porto de Belém;Belém;porto;PA;-1.445;-48.500;217600 217800 210100 210106
+aeroporto_belem;Aeroporto de Belém;Aeroporto de Belém;aeroporto;PA;-1.379;-48.476;217700 217801 217601
+santarem;Porto de Santarém;Santarém;porto;PA;-2.420;-54.730;210200 210251
+almeirim;Porto de Almeirim (Monte Dourado);Almeirim;porto;PA;-1.050;-52.580;215200 210400 210252
+maraba;Alfândega de Marabá;Marabá;interior;PA;-5.370;-49.120;210300
+macapa;Porto de Santana (Macapá);Santana (AP);porto;AP;-0.060;-51.180;240152 240100
+oiapoque;Fronteira de Oiapoque;Oiapoque;fronteira;AP;3.840;-51.835;240151
+manaus;Porto de Manaus;Manaus;porto;AM;-3.140;-60.025;227600 220100
+aeroporto_manaus;Aeroporto de Manaus;Aeroporto de Manaus;aeroporto;AM;-3.039;-60.050;227700
+itacoatiara;Porto de Itacoatiara;Itacoatiara;porto;AM;-3.145;-58.445;220101
+tabatinga;Fronteira de Tabatinga;Tabatinga;fronteira;AM;-4.235;-69.935;227603 220152
+porto_velho;Porto de Porto Velho;Porto Velho;porto;RO;-8.760;-63.910;250100
+guajara;Fronteira de Guajará-Mirim;Guajará-Mirim;fronteira;RO;-10.785;-65.340;250151
+vilhena;Alfândega de Vilhena;Vilhena;interior;RO;-12.740;-60.150;250152
+epitaciolandia;Fronteira de Epitaciolândia e Brasileia;Epitaciolândia;fronteira;AC;-11.015;-68.735;230155 230151 230100
+assis_brasil;Fronteira de Assis Brasil;Assis Brasil;fronteira;AC;-10.940;-69.565;230154
+cruzeiro_sul;Alfândega de Cruzeiro do Sul;Cruzeiro do Sul;interior;AC;-7.630;-72.670;230152
+pacaraima;Fronteira de Pacaraima;Pacaraima;fronteira;RR;4.475;-61.145;260151
+bonfim;Fronteira de Bonfim;Bonfim;fronteira;RR;3.360;-59.830;260152 260100
