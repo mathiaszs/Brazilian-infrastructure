@@ -3,10 +3,10 @@
 Só precisa rodar de novo se a malha mudar (praticamente nunca).
 
 Entradas (TopoJSON):
-  --estados  malha dos 27 estados. Duas origens são aceitas:
-             IBGE   https://servicodados.ibge.gov.br/api/v3/malhas/paises/BR?formato=application/json&qualidade=intermediaria&intrarregiao=UF
-             Natural Earth (domínio público), como em datamaps/src/js/data/bra.topo.json
-  --mundo    países da Natural Earth: https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-10m.json
+  --estados  malha dos 27 estados, do IBGE:
+             https://servicodados.ibge.gov.br/api/v3/malhas/paises/BR?formato=application/json&qualidade=intermediaria&intrarregiao=UF
+  --mundo    países, da Natural Earth (domínio público):
+             https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-10m.json
 
 A projeção é a policônica com meridiano central 54°O, a mesma dos mapas do IBGE.
 """
@@ -21,14 +21,6 @@ LARGURA = 1000            # o Brasil ocupa 1000 unidades de largura
 TOLERANCIA = 0.55         # simplificação, em unidades do mapa
 ILHA_MINIMA = 2.0         # área mínima de uma ilha para aparecer
 
-UF_POR_NOME = {
-    "Acre": "AC", "Alagoas": "AL", "Amapá": "AP", "Amazonas": "AM", "Bahia": "BA", "Ceará": "CE",
-    "Distrito Federal": "DF", "Espírito Santo": "ES", "Goiás": "GO", "Maranhão": "MA",
-    "Mato Grosso": "MT", "Mato Grosso do Sul": "MS", "Minas Gerais": "MG", "Pará": "PA",
-    "Paraíba": "PB", "Paraná": "PR", "Pernambuco": "PE", "Piauí": "PI", "Rio de Janeiro": "RJ",
-    "Rio Grande do Norte": "RN", "Rio Grande do Sul": "RS", "Rondônia": "RO", "Roraima": "RR",
-    "Santa Catarina": "SC", "São Paulo": "SP", "Sergipe": "SE", "Tocantins": "TO",
-}
 UF_POR_CODIGO = {
     "11": "RO", "12": "AC", "13": "AM", "14": "RR", "15": "PA", "16": "AP", "17": "TO", "21": "MA",
     "22": "PI", "23": "CE", "24": "RN", "25": "PB", "26": "PE", "27": "AL", "28": "SE", "29": "BA",
@@ -156,8 +148,7 @@ def caminho(pts):
 
 
 def sigla(geom):
-    p = geom.get("properties") or {}
-    return UF_POR_CODIGO.get(str(p.get("codarea", ""))) or UF_POR_NOME.get(p.get("name", ""))
+    return UF_POR_CODIGO[str(geom["properties"]["codarea"])]
 
 
 def gera(estados, mundo):
@@ -205,7 +196,7 @@ def gera(estados, mundo):
                 vizinhos.append(caminho(pts))
     return {
         "largura": LARGURA, "altura": round(altura, 1), "ufs": dict(sorted(ufs.items())),
-        "vizinhos": "".join(vizinhos),
+        "vizinhos": "".join(vizinhos), "fonte": "IBGE (estados) e Natural Earth (países vizinhos)",
         # O painel usa estes três números para projetar portos e aeroportos (ver projeta() em app.js).
         "proj": [round(x0, 6), round(y1, 6), round(esc, 4)],
     }

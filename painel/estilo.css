@@ -56,8 +56,6 @@ select { appearance: none; height: 44px; max-width: 290px; padding: 3px 34px 0 1
 select option { color: #13242e; background: #fff }
 .campo select { border-color: var(--tinta2) }
 
-.aviso { padding: 10px max(20px, 2vw); background: #ffd84d; color: #1a1a1a }
-
 /* Mapa e coluna de leitura */
 .heroi { display: grid; grid-template: "carta titulo" auto "carta listas" 1fr / minmax(0, 1fr) clamp(360px, 33vw, 470px); background: var(--fundo) }
 .titulo { grid-area: titulo; padding: 26px 28px 0 }
@@ -186,11 +184,11 @@ details[open] summary::before { content: "−" }
 .agua .simples th, .agua .simples td { border-color: var(--grade) }
 .simples .num { text-align: right; white-space: nowrap }
 .simples thead th { font-size: 14px; color: var(--tinta2) }
-.simples thead button { border: 0; background: none; padding: 6px 0; font-weight: 600; color: inherit }
+.simples thead button { border: 0; background: none; margin: -10px 0; padding: 10px 0; font-weight: 600; color: inherit }
 .simples thead button[aria-pressed="true"] { color: var(--tinta); text-decoration: underline; text-underline-offset: 4px }
 .simples td small { display: block; color: var(--tinta2); font-size: 14px }
 .simples .chave { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 7px }
-.so-cel { display: none }
+.simples .so-cel { display: none }
 
 .chaves { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 18px; font-size: 15px }
 .chaves li { display: flex; align-items: center; gap: 9px }
@@ -245,7 +243,7 @@ details[open] summary::before { content: "−" }
   .simples th, .simples td { padding-right: 10px; font-size: 15px }
   .simples td:last-child, .simples th:last-child { padding-right: 0 }
   .so-larga { display: none }
-  .so-cel { display: inline }
+  .simples .so-cel { display: inline }
   .simples small.so-cel { display: block }
 }
 @media (prefers-reduced-motion: no-preference) {

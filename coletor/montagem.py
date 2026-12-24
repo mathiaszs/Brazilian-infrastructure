@@ -1,144 +1,130 @@
-"""Transforma as somas do Comex Stat no arquivo que o painel lê (painel/dados.js)."""
+"""Transforma as somas do Comex Stat no arquivo que o painel lê (painel/dados.js).
+
+Formato de window.DADOS (listas achatadas, para o arquivo ficar pequeno):
+  dados[periodo][sentido].fluxos  [produto, uf, local, modal, valor em mil US$, kg, ...]
+  dados[periodo][sentido].totais  [produto, modal, valor em US$, kg, ...]   exatos
+  dados[periodo][sentido].antes   igual a totais, para o período de comparação
+  dados[periodo][sentido].paises  [produto ou -1, modal ou -1, país, valor em mil US$, ...]
+  mensal[sentido]                 [[produto, modal, [valor em mil US$ de cada mês]], ...]
+Produto, uf, local, modal e país são posições nas listas do próprio arquivo.
+"""
 import csv
 import json
 from collections import defaultdict
 from pathlib import Path
 
-from .comex import MODAIS, UFS
-from .produtos import GRUPOS, ORDEM
+from .comex import ANOS_NO_SELETOR, MODAIS, SENTIDOS
+from .produtos import GRUPOS, ORDEM, SEM_PESO
+from .ufs import SIGLAS
 
 MESES = "jan fev mar abr mai jun jul ago set out nov dez".split()
 TOP_PAISES = 8
-PISO_FLUXO = 100_000     # US$ no período; abaixo disso o fluxo vai para a soma "demais" do local/estado
-SENTIDOS = ("exp", "imp")
+PISO_FLUXO = 100_000     # US$ no período; fluxos menores são somados em "não identificado"
 _MODAL = {m: i for i, (m, _) in enumerate(MODAIS)}
 _GRUPO = {g: i for i, g in enumerate(ORDEM)}
 
 
 def rotulo_mes(n):
+    """Um mês é guardado como o inteiro ano*12 + (mês-1)."""
     return f"{MESES[n % 12]}/{n // 12}"
 
 
-def periodos(ultimo, anos):
-    """Períodos do seletor. Um mês é o inteiro ano*12 + (mes-1); intervalos são inclusivos."""
-    lista = [{"id": "12m", "nome": "Últimos 12 meses", "ini": ultimo - 11, "fim": ultimo,
-              "antes": (ultimo - 23, ultimo - 12), "nome_antes": "os 12 meses anteriores"}]
-    for a in sorted(anos, reverse=True):
-        if a * 12 + 11 <= ultimo:
-            lista.append({"id": str(a), "nome": str(a), "ini": a * 12, "fim": a * 12 + 11,
-                          "antes": ((a - 1) * 12, a * 12 - 1), "nome_antes": str(a - 1)})
-    # O ano mais antigo baixado serve só de comparação para o seguinte.
-    primeiro = min(anos) * 12
-    return [p for p in lista if p["antes"][0] >= primeiro]
+def periodos(ano, mes):
+    """Períodos do seletor, cada um com os blocos que o formam e o intervalo de comparação."""
+    def cheio(a):
+        return {"id": str(a), "nome": str(a), "ini": a * 12, "fim": a * 12 + 11, "antes": f"a {a - 1}"}
+    if mes == 12:
+        lista = [{**cheio(a), "blocos": [(a, 1, 12)]} for a in range(ano, ano - ANOS_NO_SELETOR, -1)]
+    else:
+        fim = ano * 12 + mes - 1
+        lista = [{"id": "12m", "nome": "Últimos 12 meses", "ini": fim - 11, "fim": fim, "antes": "aos 12 meses anteriores",
+                  "blocos": [(ano, 1, mes), (ano - 1, mes + 1, 12)]},
+                 {**cheio(ano - 1), "blocos": [(ano - 1, 1, mes), (ano - 1, mes + 1, 12)]}]
+        lista += [{**cheio(a), "blocos": [(a, 1, 12)]} for a in range(ano - 2, ano - 1 - ANOS_NO_SELETOR, -1)]
+    return lista
 
 
 def arredonda(n, digitos=4):
-    """Mantém 4 algarismos significativos: o arquivo cai pela metade e o painel mostra no máximo 3."""
+    """Mantém 4 algarismos significativos: o arquivo encolhe e o painel mostra no máximo 3."""
     if n < 10 ** digitos:
         return n
     k = 10 ** (len(str(n)) - digitos)
     return (n + k // 2) // k * k
 
 
-def monta(somas, nomes_paises, locais, roubos, meta, anos):
-    """somas: {"exp": [le_ano(...), ...], "imp": [...]}"""
-    ultimo = max(a * 12 + m - 1 for s in SENTIDOS for ano in somas[s] for (a, m, *_) in ano["fluxos"])
-    pers = periodos(ultimo, anos)
-    ids_locais = [loc["id"] for loc in locais] + ["nd"]
-    n_local = {x: i for i, x in enumerate(ids_locais)}
-    n_uf = {x: i for i, x in enumerate(UFS + ["ND"])}
-    inicio = min(p["antes"][0] for p in pers)
+def _acumula(pares):
+    s = defaultdict(lambda: [0, 0])
+    for c, (v, kg) in pares:
+        s[c][0] += v
+        s[c][1] += kg
+    return s
 
-    tot = {s: defaultdict(lambda: [0, 0, 0]) for s in SENTIDOS}          # (periodo, grupo, modal)
-    cubo = {s: defaultdict(lambda: [0, 0]) for s in SENTIDOS}            # (periodo, grupo, uf, local, modal)
-    pais = {s: defaultdict(lambda: [0, 0]) for s in SENTIDOS}            # (periodo, grupo|-1, modal|-1, pais)
-    mensal = {s: defaultdict(lambda: [0] * (ultimo - inicio + 1)) for s in SENTIDOS}  # (grupo, modal)
 
-    def quais(mes):
-        dentro = [(i, 0) for i, p in enumerate(pers) if p["ini"] <= mes <= p["fim"]]
-        return dentro + [(i, 1) for i, p in enumerate(pers) if p["antes"][0] <= mes <= p["antes"][1]]
+def _fluxos(somas, n_uf, n_local):
+    """Junta os blocos do período; o que fica abaixo do piso perde só o lugar, não o valor."""
+    nd = (n_uf["ND"], n_local["nd"])
+    juntos = _acumula(((_GRUPO[g], n_uf[u], n_local[l], _MODAL[m]), x) for soma in somas for (g, u, l, m), x in soma.items())
+    linhas = _acumula(((c if x[0] >= PISO_FLUXO else (c[0], *nd, c[3])), x) for c, x in juntos.items())
+    return [n for c, (v, kg) in sorted(linhas.items()) if v >= 500 for n in (*c, arredonda(round(v / 1000)), arredonda(kg))]
 
-    cache = {m: quais(m) for m in range(min(anos) * 12, ultimo + 1)}
+
+def _paises(somas, lista, posicao):
+    """Maiores países de cada recorte, incluindo os recortes "todos os produtos" e "todos os modais" (-1)."""
+    por = defaultdict(lambda: defaultdict(int))
+    for soma in somas:
+        for (g, m, pais), (v, _) in soma.items():
+            for ig in (_GRUPO[g], -1):
+                for im in (_MODAL[m], -1):
+                    por[ig, im][pais] += v
+    saida = []
+    for (ig, im), paises in sorted(por.items()):
+        for pais, v in sorted(paises.items(), key=lambda x: (-x[1], x[0]))[:TOP_PAISES]:
+            if v >= 1000:
+                if pais not in posicao:
+                    posicao[pais] = len(lista)
+                    lista.append(pais)
+                saida += [ig, im, posicao[pais], round(v / 1000)]
+    return saida
+
+
+def monta(somas, locais, roubos, meta):
+    pers = periodos(*somas["ultimo"])
+    ultimo, inicio = pers[0]["fim"], somas["anos"][0] * 12
+    n_uf = {x: i for i, x in enumerate(SIGLAS + ["ND"])}
+    n_local = {x: i for i, x in enumerate([loc["id"] for loc in locais] + ["nd"])}
+    lista_paises, posicao, dados = [], {}, {}
+
+    def totais(s, ini, fim):
+        t = _acumula(((_GRUPO[g], _MODAL[m]), x) for (mes, g, m), x in somas["mensal"][s].items() if ini <= mes <= fim)
+        return [n for c, x in sorted(t.items()) for n in (*c, *x)]
+
+    for p in pers:
+        dados[p["id"]] = {s: {
+            "fluxos": _fluxos([somas["fluxos"][s, b] for b in p["blocos"]], n_uf, n_local),
+            "totais": totais(s, p["ini"], p["fim"]),
+            "antes": totais(s, p["ini"] - 12, p["fim"] - 12),
+            "paises": _paises([somas["paises"][s, b] for b in p["blocos"]], lista_paises, posicao),
+        } for s in SENTIDOS}
+
+    mensal = {}
     for s in SENTIDOS:
-        for ano in somas[s]:
-            for (a, m, g, uf, loc, modal), (v, kg, vk) in ano["fluxos"].items():
-                mes, ig, im = a * 12 + m - 1, _GRUPO[g], _MODAL[modal]
-                if mes >= inicio:
-                    mensal[s][ig, im][mes - inicio] += v
-                for ip, antes in cache[mes]:
-                    t = tot[s][ip, antes, ig, im]
-                    t[0] += v
-                    t[1] += kg
-                    t[2] += vk
-                    if not antes:
-                        c = cubo[s][ip, ig, n_uf[uf], n_local[loc], im]
-                        c[0] += v
-                        c[1] += kg
-            for (a, m, g, modal, co), (v, kg) in ano["paises"].items():
-                for ip, antes in cache[a * 12 + m - 1]:
-                    if antes:
-                        continue
-                    for ig in (_GRUPO[g], -1):
-                        for im in (_MODAL[modal], -1):
-                            c = pais[s][ip, ig, im, co]
-                            c[0] += v
-                            c[1] += kg
-
-    # Países: só os maiores de cada recorte. Os nomes entram numa lista à parte.
-    usados, lista_paises = {}, []
-    for s in SENTIDOS:
-        por = defaultdict(list)
-        for (ip, ig, im, co), (v, kg) in pais[s].items():
-            por[ip, ig, im].append((v, co))
-        pais[s] = defaultdict(list)
-        for (ip, ig, im), linhas in sorted(por.items()):
-            for v, co in sorted(linhas, reverse=True)[:TOP_PAISES]:
-                if v < 1000:
-                    continue
-                if co not in usados:
-                    usados[co] = len(lista_paises)
-                    lista_paises.append(nomes_paises.get(co, f"País {co}"))
-                pais[s][ip] += [ig, im, usados[co], round(v / 1000)]
-
-    fora = {}
-    for ip, p in enumerate(pers):
-        fora[p["id"]] = {}
-        for s in SENTIDOS:
-            linhas, miudos = [], defaultdict(lambda: [0, 0])
-            for (jp, *resto), (v, kg) in cubo[s].items():
-                if jp != ip or not (v or kg):
-                    continue
-                if v < PISO_FLUXO:
-                    miudos[resto[0], resto[3]][0] += v
-                    miudos[resto[0], resto[3]][1] += kg
-                else:
-                    linhas.append((*resto, v, kg))
-            linhas.sort()
-            nd_uf, nd_loc = n_uf["ND"], n_local["nd"]
-            linhas += [(g, nd_uf, nd_loc, m, v, kg) for (g, m), (v, kg) in sorted(miudos.items()) if v >= 500]
-            fora[p["id"]][s] = {
-                "fluxos": [x for l in linhas for x in (*l[:4], arredonda(round(l[4] / 1000)), arredonda(l[5]))],
-                "totais": [x for (jp, antes, g, m), (v, kg, vk) in sorted(tot[s].items()) if jp == ip and not antes
-                           for x in (g, m, v, kg, vk)],
-                "antes": [x for (jp, antes, g, m), (v, kg, vk) in sorted(tot[s].items()) if jp == ip and antes
-                          for x in (g, m, v, kg)],
-                "paises": pais[s].get(ip, []),
-            }
+        series = defaultdict(lambda: [0] * (ultimo - inicio + 1))
+        for (mes, g, m), (v, _) in somas["mensal"][s].items():
+            series[_GRUPO[g], _MODAL[m]][mes - inicio] += v
+        mensal[s] = [[*c, [round(v / 1000) for v in serie]] for c, serie in sorted(series.items())]
 
     return {
         "meta": {**meta, "ultimo": rotulo_mes(ultimo)},
-        "periodos": [{"id": p["id"], "nome": p["nome"], "nomeAntes": p["nome_antes"],
+        "periodos": [{"id": p["id"], "nome": p["nome"], "antes": p["antes"],
                       "faixa": f"{rotulo_mes(p['ini'])} a {rotulo_mes(p['fim'])}"} for p in pers],
         "modais": [{"id": m, "nome": n} for m, n in MODAIS],
-        "produtos": [{"id": g, "nome": n, "de": de} for g, n, de, _ in GRUPOS],
-        "ufs": UFS + ["ND"],
-        "locais": [[loc["id"], loc["nome"], loc["curto"], loc["tipo"], loc["uf"], loc["lat"], loc["lon"]] for loc in locais]
+        "produtos": [{"id": g, "nome": n, "de": de, **({"semPeso": True} if g in SEM_PESO else {})} for g, n, de, _ in GRUPOS],
+        "ufs": SIGLAS + ["ND"],
+        "locais": [[loc[c] for c in ("id", "nome", "curto", "tipo", "uf", "lat", "lon")] for loc in locais]
                   + [["nd", "Local não identificado", "Não identificado", "nd", "", 0, 0]],
         "paises": lista_paises,
-        "mensal": {"inicio": [inicio // 12, inicio % 12 + 1],
-                   **{s: [[g, m, [round(v / 1000) for v in serie]] for (g, m), serie in sorted(mensal[s].items()) if any(serie)]
-                      for s in SENTIDOS}},
-        "dados": fora,
+        "mensal": {"inicio": [inicio // 12, 1], **mensal},
+        "dados": dados,
         "roubos": roubos,
     }
 

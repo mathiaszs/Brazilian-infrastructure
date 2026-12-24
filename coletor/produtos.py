@@ -1,4 +1,4 @@
-"""Grupos de produtos do painel, definidos por prefixo do código NCM.
+"""Grupos de produtos do painel, definidos pelos 2 ou 4 primeiros dígitos do código NCM.
 
 Vale sempre o prefixo mais longo: 7108 (ouro) vence 71 (pedras e joias).
 Para criar um grupo novo, acrescente uma linha em GRUPOS e rode coletar.py.
@@ -15,7 +15,7 @@ GRUPOS = [
     ("metais_preciosos", "Prata, platina e outros metais nobres", "da prata, platina e outros metais nobres",
      "7106 7107 7109 7110 7111 7112 7115"),
     ("arte", "Obras de arte e antiguidades", "das obras de arte e antiguidades", "97"),
-    ("aeronaves", "Aviões, helicópteros e peças", "dos aviões, helicópteros e peças", "88 840710 840910 841111 841112 841121 841122 841191"),
+    ("aeronaves", "Aviões, turbinas e peças", "dos aviões, turbinas e peças", "88 8411"),
     ("medicamentos", "Medicamentos e vacinas", "dos medicamentos e vacinas", "30"),
     ("eletronicos", "Celulares, computadores e chips", "dos celulares, computadores e chips",
      "8471 8473 8517 8518 8519 8521 8522 8523 8524 8525 8526 8527 8528 8529 8532 8533 8534 8540 8541 8542"),
@@ -23,7 +23,7 @@ GRUPOS = [
     ("cosmeticos", "Perfumes e cosméticos", "dos perfumes e cosméticos", "33"),
     ("defensivos", "Defensivos agrícolas", "dos defensivos agrícolas", "3808"),
     ("cigarros", "Tabaco e cigarros", "do tabaco e dos cigarros", "24"),
-    ("cafe", "Café", "do café", "0901 210111 210112"),
+    ("cafe", "Café", "do café", "0901 2101"),
     ("maquinas", "Máquinas e equipamentos elétricos", "das máquinas e equipamentos elétricos", "84 85"),
     ("veiculos", "Veículos e autopeças", "dos veículos e autopeças", "87"),
     ("navios", "Navios, plataformas e trens", "dos navios, plataformas e trens", "86 89"),
@@ -36,13 +36,14 @@ GRUPOS = [
     ("acucar", "Açúcar e etanol", "do açúcar e do etanol", "1701 1703 2207"),
     ("alimentos", "Outros alimentos e bebidas", "dos outros alimentos e bebidas",
      "01 03 04 05 06 07 08 09 11 12 13 14 15 16 17 18 19 20 21 22 23"),
-    ("niobio", "Nióbio e ferroligas", "do nióbio e das ferroligas", "7202 261590"),
+    ("niobio", "Nióbio e ferroligas", "do nióbio e das ferroligas", "7202"),
     ("minerio_ferro", "Minério de ferro", "do minério de ferro", "2601"),
-    ("outros_minerios", "Cobre, lítio e outros minérios", "do cobre, do lítio e de outros minérios", "26 253090"),
+    ("outros_minerios", "Cobre, lítio e outros minérios", "do cobre, do lítio e de outros minérios", "26 2530"),
     ("metais", "Aço, alumínio e outros metais", "do aço, do alumínio e de outros metais",
      "72 73 74 75 76 78 79 80 81 82 83"),
     ("petroleo", "Petróleo bruto", "do petróleo bruto", "2709"),
-    ("combustiveis", "Combustíveis, gás e energia", "dos combustíveis, do gás e da energia", "27"),
+    ("combustiveis", "Combustíveis e gás", "dos combustíveis e do gás", "27"),
+    ("energia", "Energia elétrica", "da energia elétrica", "2716"),
     ("celulose", "Celulose e papel", "da celulose e do papel", "47 48"),
     ("madeira", "Madeira e móveis", "da madeira e dos móveis", "44 45 46 9401 9403"),
     ("fertilizantes", "Fertilizantes", "dos fertilizantes", "31"),
@@ -53,15 +54,12 @@ GRUPOS = [
 # Material radioativo sai de "outros minérios" e de "químicos".
 EXCECOES = {"2612": "demais", "2844": "demais"}
 
+SEM_PESO = {"energia"}   # vem pela rede elétrica: não tem peso nem valor por quilo
+
 ORDEM = [g[0] for g in GRUPOS]
 _PREFIXOS = {p: gid for gid, _, _, ps in GRUPOS for p in ps.split()} | EXCECOES
-_TAMANHOS = sorted({len(p) for p in _PREFIXOS}, reverse=True)
-_memoria = {}
 
 
-def grupo_de(ncm):
-    """Grupo de um código NCM de 8 dígitos (aceita sem o zero à esquerda)."""
-    if ncm not in _memoria:
-        cod = ncm.zfill(8)
-        _memoria[ncm] = next((_PREFIXOS[cod[:t]] for t in _TAMANHOS if cod[:t] in _PREFIXOS), "demais")
-    return _memoria[ncm]
+def grupo_de(posicao):
+    """Grupo de uma posição da NCM (4 dígitos, como texto)."""
+    return _PREFIXOS.get(posicao) or _PREFIXOS.get(posicao[:2], "demais")

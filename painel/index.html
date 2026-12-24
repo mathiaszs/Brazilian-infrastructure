@@ -27,8 +27,6 @@
 </header>
 
 <main>
-  <p class="aviso" id="aviso" hidden><strong>Dados simulados.</strong> Os números desta tela são inventados, só para testar o painel. Rode <code>python3 coletar.py</code> para carregar os dados oficiais.</p>
-
   <section class="heroi" aria-label="Mapa de fluxos">
     <div class="titulo">
       <h1 id="achado">Carregando os fluxos…</h1>
@@ -104,18 +102,19 @@
     <div class="colunas">
       <div>
         <h3>De onde vêm os números</h3>
-        <p>Exportação e importação são do <a href="https://comexstat.mdic.gov.br/">Comex Stat</a>, a base oficial do MDIC, atualizada todo mês. <span id="conferencia"></span></p>
-        <p>Os roubos de carga são do Anuário Brasileiro de Segurança Pública, pela <a href="https://basedosdados.org/">Base dos Dados</a>. O último ano disponível ali é 2021. Contam qualquer carga roubada, não só a de comércio exterior.</p>
+        <p>Exportação e importação são do <a href="https://comexstat.mdic.gov.br/">Comex Stat</a>, a base oficial do MDIC, atualizada todo mês. As somas deste painel foram conferidas com os totais que a própria base informa.</p>
+        <p>Os roubos de carga são do Anuário Brasileiro de Segurança Pública, pela <a href="https://basedosdados.org/">Base dos Dados</a>. O último ano disponível ali é 2021. Amapá, Roraima e Sergipe só têm números até 2019, e Tocantins até 2020. Contam qualquer carga roubada, não só a de comércio exterior.</p>
       </div>
       <div>
         <h3>O que fica de fora</h3>
         <p>O comércio só entre estados. Um caminhão de eletrônicos de Manaus para São Paulo, por exemplo, não aparece: esse registro está em notas fiscais, protegidas por sigilo.</p>
-        <p>Também não há carga individual, transportadora, rota nem horário. Tudo aqui é soma de um ano inteiro.</p>
+        <p>Também não há carga individual, transportadora, rota nem horário. Por estado ou porto, tudo é soma de um ano inteiro.</p>
       </div>
       <div>
         <h3>Cuidados na leitura</h3>
-        <p>Na exportação, o estado é onde o produto foi feito. Na importação, é onde fica a empresa que importou, que nem sempre é onde a carga será usada.</p>
-        <p>As linhas ligam o centro do estado ao porto, aeroporto ou fronteira. Não são o caminho percorrido.</p>
+        <p>Na exportação, o estado é onde o produto foi feito. Na importação, é para onde a carga vai. A sede da empresa que vendeu ou comprou não conta.</p>
+        <p>O ponto de saída ou de entrada é a unidade da Receita Federal que registrou a passagem. O MDIC recomenda usá-la como aproximação do porto ou aeroporto.</p>
+        <p>As linhas ligam o centro do estado a esse ponto. Não são o caminho percorrido.</p>
         <p>Valores em dólar, sem frete nem seguro (FOB).</p>
       </div>
     </div>

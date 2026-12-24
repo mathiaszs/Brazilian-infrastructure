@@ -13,7 +13,7 @@ itaguai;Porto de Itaguaí;Itaguaí;porto;RJ;-22.930;-43.830;717800
 angra;Porto de Angra dos Reis;Angra dos Reis;porto;RJ;-23.010;-44.310;715300 710504
 niteroi;Porto de Niterói;Niterói;porto;RJ;-22.880;-43.120;710200
 macae;Porto de Macaé;Macaé;porto;RJ;-22.380;-41.770;715500 710252 710451 711000 710203
-acu;Campos dos Goytacazes e Porto do Açu;Porto do Açu;porto;RJ;-21.830;-41.000;710251 710400
+acu;Porto do Açu (Campos dos Goytacazes);Porto do Açu;porto;RJ;-21.830;-41.000;710251 710400
 volta_redonda;Alfândega de Volta Redonda;Volta Redonda;interior;RJ;-22.520;-44.100;710500
 vitoria;Porto de Vitória;Vitória;porto;ES;-20.300;-40.260;727600 720100
 confins;Aeroporto de Confins;Confins;aeroporto;MG;-19.624;-43.972;617600 617701
@@ -39,14 +39,14 @@ guaira;Fronteira de Guaíra;Guaíra;fronteira;PR;-24.085;-54.255;917501 910651
 santa_helena;Fronteira de Santa Helena;Santa Helena;fronteira;PR;-24.860;-54.330;917502 910652 910602
 sto_antonio_sudoeste;Fronteira de Santo Antônio do Sudoeste;Santo Antônio do Sudoeste;fronteira;PR;-26.070;-53.725;910351
 interior_pr;Alfândegas do interior do Paraná;Interior do PR;interior;PR;-23.420;-51.930;910200 910300 910400 910500 910506
-itajai;Porto de Itajaí e Navegantes;Itajaí e Navegantes;porto;SC;-26.900;-48.660;927800 925100 920600
-sfs;Porto de São Francisco do Sul e Itapoá;São Francisco do Sul;porto;SC;-26.240;-48.640;927700 920251
+itajai;Portos de Itajaí e Navegantes;Itajaí e Navegantes;porto;SC;-26.900;-48.660;927800 925100 920600
+sfs;Portos de São Francisco do Sul e Itapoá;São Francisco do Sul;porto;SC;-26.240;-48.640;927700 920251
 imbituba;Porto de Imbituba;Imbituba;porto;SC;-28.230;-48.650;927502 927601 925251 920151
 florianopolis;Aeroporto de Florianópolis;Florianópolis;aeroporto;SC;-27.670;-48.550;927501 927600 920153 927500 925200 920100
 dionisio;Fronteira de Dionísio Cerqueira;Dionísio Cerqueira;fronteira;SC;-26.255;-53.640;927900 920351
 interior_sc;Alfândegas do interior de Santa Catarina;Interior de SC;interior;SC;-26.300;-48.850;920200 920203 920205 920102
 rio_grande;Porto de Rio Grande;Rio Grande;porto;RS;-32.060;-52.090;1017700 1010500
-porto_alegre;Porto e aeroporto de Porto Alegre;Porto Alegre;aeroporto;RS;-29.995;-51.170;1017600 1017800 1017801 1015400
+porto_alegre;Alfândega de Porto Alegre (porto e aeroporto);Porto Alegre;aeroporto;RS;-29.995;-51.170;1017600 1017800 1017801 1015400
 pelotas;Porto de Pelotas;Pelotas;porto;RS;-31.780;-52.330;1010200
 tramandai;Terminal de Tramandaí;Tramandaí;porto;RS;-29.990;-50.130;1010151
 uruguaiana;Fronteira de Uruguaiana;Uruguaiana;fronteira;RS;-29.755;-57.085;1017500 1010900
@@ -65,7 +65,7 @@ salvador;Porto de Salvador;Salvador;porto;BA;-12.960;-38.510;517600 517800 51010
 aratu;Porto de Aratu;Aratu;porto;BA;-12.790;-38.500;517602 510102
 aeroporto_salvador;Aeroporto de Salvador;Aeroporto de Salvador;aeroporto;BA;-12.909;-38.331;517700 517601 517801
 ilheus;Porto de Ilhéus;Ilhéus;porto;BA;-14.780;-39.030;515100 510353 510552 510600 510500
-porto_seguro;Porto Seguro;Porto Seguro;porto;BA;-16.450;-39.060;510352 510551
+porto_seguro;Terminal de Porto Seguro;Porto Seguro;porto;BA;-16.450;-39.060;510352 510551
 conquista;Alfândega de Vitória da Conquista;Vitória da Conquista;interior;BA;-14.860;-40.840;510300
 aracaju;Porto de Aracaju;Aracaju;porto;SE;-10.840;-36.920;520100 520105
 maceio;Porto de Maceió;Maceió;porto;AL;-9.680;-35.725;440151 440100
@@ -74,7 +74,7 @@ recife;Porto do Recife;Recife;porto;PE;-8.055;-34.870;417600 417900 415100 41010
 aeroporto_recife;Aeroporto do Recife;Aeroporto do Recife;aeroporto;PE;-8.126;-34.923;417700 417901
 petrolina;Alfândega de Petrolina;Petrolina;interior;PE;-9.390;-40.500;410300 410251
 cabedelo;Porto de Cabedelo;Cabedelo;porto;PB;-6.970;-34.840;430151 430100
-natal;Porto e aeroporto de Natal;Natal;porto;RN;-5.775;-35.205;420154 420100 420152
+natal;Alfândega de Natal (porto e aeroporto);Natal;porto;RN;-5.775;-35.205;420154 420100 420152
 areia_branca;Porto de Areia Branca;Areia Branca;porto;RN;-4.950;-37.140;420151 420153 420252 420200
 pecem;Porto do Pecém;Pecém;porto;CE;-3.535;-38.795;317800 317902 317602
 fortaleza;Porto de Fortaleza;Fortaleza;porto;CE;-3.715;-38.477;317600 317900 310100

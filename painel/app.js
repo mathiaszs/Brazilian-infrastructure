@@ -21,11 +21,11 @@ const nomeUf = i => UF_NOME[D.ufs[i]];
 
 const nbsp = "\u00a0";
 const casas = n => new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 0, maximumFractionDigits: n });
-const F = [casas(0), casas(1), casas(2)];
+const F = [casas(0), casas(1)], centavos = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const curto = x => F[x < 10 ? 1 : 0].format(x);           // 9,4 mas 94
 const dinheiro = v => "US$" + nbsp + (v >= 1e9 ? (v >= 1e11 ? F[0] : F[1]).format(v / 1e9) + nbsp + "bi" : v >= 1e6 ? curto(v / 1e6) + nbsp + "mi" : v >= 1e3 ? curto(v / 1e3) + nbsp + "mil" : F[0].format(v));
 const peso = k => k >= 1e9 ? curto(k / 1e9) + nbsp + "mi" + nbsp + "t" : k >= 1e6 ? curto(k / 1e6) + nbsp + "mil" + nbsp + "t" : k >= 1e3 ? curto(k / 1e3) + nbsp + "t" : F[0].format(k) + nbsp + "kg";
-const quilo = x => "US$" + nbsp + (x >= 1e4 ? curto(x / 1e3) + nbsp + "mil" : F[x < 10 ? 2 : 0].format(x));
+const quilo = x => "US$" + nbsp + (x >= 1e4 ? curto(x / 1e3) + nbsp + "mil" : x < 10 ? centavos.format(x) : F[0].format(x));
 const pct = x => x >= .0995 ? F[0].format(x * 100) + "%" : x >= .001 ? F[1].format(x * 100) + "%" : x > 0 ? "<" + nbsp + "0,1%" : "0%";
 const variacao = (v, a) => a > 0 ? (v / a - 1) : null;
 const sinal = x => x === null ? "novo" : (x > 0 ? "+" : x < 0 ? "−" : "") + F[Math.abs(x) < .1 ? 1 : 0].format(Math.abs(x) * 100) + "%";
@@ -62,7 +62,7 @@ function fluxos() {
   const chave = estado.periodo + estado.sentido;
   if (!memoria[chave]) {
     const a = D.dados[estado.periodo][estado.sentido].fluxos, r = [];
-    for (let i = 0; i < a.length; i += 6) r.push({ p: a[i], u: a[i + 1], l: a[i + 2], m: a[i + 3], v: a[i + 4] * 1000, k: a[i + 5] });
+    for (let i = 0; i < a.length; i += 6) r.push({ p: a[i], u: a[i + 1], l: a[i + 2], m: a[i + 3], v: a[i + 4] * 1000, vk: temPeso(a[i]) ? a[i + 4] * 1000 : 0, k: temPeso(a[i]) ? a[i + 5] : 0 });
     memoria[chave] = r;
   }
   return memoria[chave];
@@ -72,12 +72,14 @@ function recorte(comFoco = true) {
   const { produto: p, modal: m, foco } = estado;
   return fluxos().filter(f => (p < 0 || f.p === p) && (m < 0 || f.m === m) && (!comFoco || !foco || f[foco.t] === foco.i));
 }
-/* Total exato (sem o corte dos fluxos pequenos). qual: "totais" ou "antes". */
+/* Total exato (sem o corte dos fluxos pequenos). qual: "totais" ou "antes".
+   vk é o valor só do que tem peso: energia elétrica entra em v, mas não no valor por quilo. */
+const temPeso = p => !D.produtos[p].semPeso;
 function total(p = estado.produto, m = estado.modal, qual = "totais") {
-  const a = D.dados[estado.periodo][estado.sentido][qual], n = qual === "totais" ? 5 : 4, t = { v: 0, k: 0, vk: 0 };
-  for (let i = 0; i < a.length; i += n) if ((p < 0 || a[i] === p) && (m < 0 || a[i + 1] === m)) {
-    t.v += a[i + 2]; t.k += a[i + 3];
-    if (n === 5) t.vk += a[i + 4];
+  const a = D.dados[estado.periodo][estado.sentido][qual], t = { v: 0, k: 0, vk: 0 };
+  for (let i = 0; i < a.length; i += 4) if ((p < 0 || a[i] === p) && (m < 0 || a[i + 1] === m)) {
+    t.v += a[i + 2];
+    if (temPeso(a[i])) { t.vk += a[i + 2]; t.k += a[i + 3]; }
   }
   return t;
 }
@@ -86,21 +88,22 @@ function soma(linhas, chave) {
   for (const f of linhas) {
     const c = chave(f);
     let g = mapa.get(c);
-    if (!g) mapa.set(c, g = { c, u: f.u, l: f.l, p: f.p, m: f.m, v: 0, k: 0, modais: [0, 0, 0, 0] });
-    g.v += f.v; g.k += f.k; g.modais[f.m] += f.v;
+    if (!g) mapa.set(c, g = { c, u: f.u, l: f.l, p: f.p, m: f.m, v: 0, k: 0, vk: 0, modais: [0, 0, 0, 0] });
+    g.v += f.v; g.k += f.k; g.vk += f.vk; g.modais[f.m] += f.v;
   }
   const r = [...mapa.values()].sort((a, b) => b.v - a.v);
   for (const g of r) g.modal = D.modais[g.modais.indexOf(Math.max(...g.modais))].id;
   return r;
 }
 
-/* "O Porto de Santos", "A Fronteira de Foz"... e as formas "pelo", "pela". */
-function artigo(l) {
-  const p = l.nome.split(" ")[0];
-  return { Porto: ["O ", "pelo "], Aeroporto: ["O ", "pelo "], Terminal: ["O ", "pelo "], Fronteira: ["A ", "pela "], "Alfândega": ["A ", "pela "], "Alfândegas": ["As ", "pelas "] }[p] || ["", "por "];
+/* Nome de um local dentro de uma frase: ["O Porto de Santos", "pelo Porto de Santos", "escoa"].
+   Vale para os nomes de coletor/locais.csv, que sempre começam com uma destas palavras.
+   O que está entre parênteses no nome só aparece na tabela e na dica do mapa. */
+const ARTIGO = { Porto: "o", Portos: "os", Aeroporto: "o", Terminal: "o", Fronteira: "a", "Alfândega": "a", "Alfândegas": "as" };
+function naFrase(l) {
+  const art = ARTIGO[l.nome.split(" ")[0]], nome = l.nome.replace(/ \(.*\)/, "").replace(/^(Portos|Fronteira|Alfândegas?) /, x => x.toLowerCase());
+  return [`${art[0].toUpperCase()}${art.slice(1)} ${nome}`, `pel${art} ${nome}`, (exporta() ? "escoa" : "recebe") + (art.endsWith("s") ? "m" : "")];
 }
-const plural = l => l.nome.startsWith("Alfândegas");
-const minusculo = t => t.replace(/^(Fronteira|Alfândegas?)/, x => x.toLowerCase());
 function objeto() {
   const { produto: p, modal: m } = estado;
   return (p < 0 ? (m < 0 ? "de tudo que o Brasil " : "do que o Brasil ") : D.produtos[p].de + " que o Brasil ") + (exporta() ? "exporta" : "importa") + (m < 0 ? "" : " " + POR_MODAL[D.modais[m].id]);
@@ -110,33 +113,32 @@ function objeto() {
 
 function desenhaTitulo() {
   const linhas = recorte(), geral = total(), foco = estado.foco, per = periodo();
-  const v = foco ? linhas.reduce((t, f) => t + f.v, 0) : geral.v, k = foco ? linhas.reduce((t, f) => t + f.k, 0) : geral.k;
+  const somaDe = c => linhas.reduce((t, f) => t + f[c], 0), v = foco ? somaDe("v") : geral.v, k = foco ? somaDe("k") : geral.k, vk = foco ? somaDe("vk") : geral.vk;
   let titulo;
   if (!geral.v) titulo = "Nada registrado com esses filtros";
   else if (foco && foco.t === "u") {
-    const saida = soma(linhas, f => f.l).find(g => g.l !== ND_LOCAL);
+    const saida = soma(linhas, f => f.l)[0];
     const oque = estado.produto < 0 ? "" : " de " + D.produtos[estado.produto].nome.toLowerCase();
-    titulo = v ? `${nomeUf(foco.i)} ${exporta() ? "exporta" : "importa"} ${dinheiro(v)}${oque}` + (saida ? `, ${pct(saida.v / v)} ${artigo(LOCAIS[saida.l])[1]}${minusculo(LOCAIS[saida.l].nome)}` : "")
+    titulo = v ? `${nomeUf(foco.i)} ${exporta() ? "exporta" : "importa"} ${dinheiro(v)}${oque}` + (saida && saida.l !== ND_LOCAL ? `, ${pct(saida.v / v)} ${naFrase(LOCAIS[saida.l])[1]}` : "")
       : `${nomeUf(foco.i)} não aparece nesses filtros`;
   } else {
-    const g = foco ? { l: foco.i, v } : soma(linhas, f => f.l).find(x => x.l !== ND_LOCAL);
-    if (g) {
-      const l = LOCAIS[g.l], verbo = (exporta() ? "escoa" : "recebe") + (plural(l) ? "m" : "");
-      titulo = `${artigo(l)[0]}${minusculo(l.nome)} ${verbo} ${pct(g.v / geral.v)} ${objeto()}`;
-    } else titulo = "Sem local de saída identificado para esses filtros";
+    const g = foco ? { l: foco.i, v } : soma(linhas, f => f.l)[0] || { l: ND_LOCAL, v: geral.v };
+    if (g.l !== ND_LOCAL) {
+      const [local, , verbo] = naFrase(LOCAIS[g.l]);
+      titulo = `${local} ${verbo} ${pct(g.v / geral.v)} ${objeto()}`;
+    } else titulo = `Não dá para saber por onde ${exporta() ? "sai" : "entra"} ${pct(g.v / geral.v)} ${objeto()}`;
   }
   $("achado").textContent = titulo;
 
   const r = $("resumo");
   r.replaceChildren();
   if (geral.v) {
-    r.append(h("strong", {}, dinheiro(v)), " e ", h("strong", {}, peso(k)), `, de ${per.faixa.replace(" a ", " a ")}.`);
+    r.append(h("strong", {}, dinheiro(v)), ...(k ? [" e ", h("strong", {}, peso(k))] : []), `, de ${per.faixa}.`);
     if (!foco) {
       const x = variacao(geral.v, total(undefined, undefined, "antes").v);
-      const ante = per.id === "12m" ? "aos 12 meses anteriores" : "a " + per.nomeAntes;
-      if (x !== null) r.append(` O valor ${Math.abs(x) < .005 ? "ficou estável" : (x > 0 ? "subiu " : "caiu ") + sinal(x).slice(1)} em relação ${ante}.`);
+      if (x !== null) r.append(` O valor ${Math.abs(x) < .005 ? "ficou estável" : (x > 0 ? "subiu " : "caiu ") + sinal(x).slice(1)} em relação ${per.antes}.`);
     }
-    if (k) r.append(` Cada quilo vale, em média, ${quilo((foco ? v : geral.vk) / k)}.`);
+    if (k) r.append(` Cada quilo vale, em média, ${quilo(vk / k)}.`);
   }
   $("limpa").hidden = !foco;
 }
@@ -186,21 +188,21 @@ function blocoModais() {
     const frases = D.modais.map((m, i) => x[i] ? `${m.nome} ${pct(x[i] / t)}` : "").filter(Boolean).join(", ");
     return [h("span", {}, nome), h("div", { class: "pilha", role: "img", "aria-label": `${nome}: ${frases}`, title: frases },
       ...D.modais.map((m, i) => {
-        if (!x[i]) return null;
         const p = x[i] / t, cabe = p > .13;
-        return h("i", { class: `b-${m.id}${cabe ? "" : " fino"}${estado.modal >= 0 && estado.modal !== i ? " apagada" : ""}`, style: `flex:${Math.max(p, .004)} 1 0` }, cabe ? pct(p) : "");
+        if (p < .002) return null;          // fina demais para enxergar; continua no texto da dica
+        return h("i", { class: `b-${m.id}${cabe ? "" : " fino"}${estado.modal >= 0 && estado.modal !== i ? " apagada" : ""}`, style: `flex:${p} 1 0` }, cabe ? pct(p) : "");
       }))];
   };
   const ar = v[1] / (v.reduce((a, b) => a + b, 0) || 1), arK = k[1] / (k.reduce((a, b) => a + b, 0) || 1);
   return h("section", { class: "bloco" }, h("h2", {}, "Como viaja"),
-    h("div", { class: "pilhas" }, ...pilha("Valor", v), ...pilha("Peso", k)),
+    h("div", { class: "pilhas" }, ...pilha("Valor", v), ...(k.some(Boolean) ? pilha("Peso", k) : [])),
     ar > .005 && ar > arK * 1.5 ? h("p", { class: "nota" }, `De avião vai ${pct(arK)} do peso e ${pct(ar)} do valor.`) : null);
 }
 function recorteSemModal() {
   const { foco, produto } = estado;
   if (foco) return fluxos().filter(f => (produto < 0 || f.p === produto) && f[foco.t] === foco.i);
   const a = D.dados[estado.periodo][estado.sentido].totais, r = [];
-  for (let i = 0; i < a.length; i += 5) if (produto < 0 || a[i] === produto) r.push({ m: a[i + 1], v: a[i + 2], k: a[i + 3] });
+  for (let i = 0; i < a.length; i += 4) if (produto < 0 || a[i] === produto) r.push({ m: a[i + 1], v: a[i + 2], k: temPeso(a[i]) ? a[i + 3] : 0 });
   return r;
 }
 
@@ -281,9 +283,10 @@ function fita([x0, y0], [x1, y1], larg) {
 
 const MAX_ROTAS = 70;
 function preparaMapa() {
-  const linhas = recorte().filter(f => f.u !== ND_UF && f.l !== ND_LOCAL);
-  const rotas = soma(linhas, f => f.u * 1000 + f.l), nos = soma(linhas, f => f.l), ufs = new Map(soma(linhas, f => f.u).map(g => [g.u, g]));
-  vista = { rotas: rotas.slice(0, MAX_ROTAS), nos: nos.slice(0, 45), ufs, base: estado.foco ? recorte().reduce((t, f) => t + f.v, 0) : total().v, cobre: 0 };
+  /* Pontos e estados somam o mesmo que as listas ao lado; as faixas precisam das duas pontas conhecidas. */
+  const linhas = recorte(), comLocal = linhas.filter(f => f.l !== ND_LOCAL), comUf = linhas.filter(f => f.u !== ND_UF);
+  const rotas = soma(comLocal.filter(f => f.u !== ND_UF), f => f.u * 1000 + f.l), nos = soma(comLocal, f => f.l), ufs = new Map(soma(comUf, f => f.u).map(g => [g.u, g]));
+  vista = { rotas: rotas.slice(0, MAX_ROTAS), nos: nos.slice(0, 45), ufs, base: estado.foco ? linhas.reduce((t, f) => t + f.v, 0) : total().v, cobre: 0 };
   vista.cobre = vista.rotas.reduce((t, r) => t + r.v, 0) / (vista.base || 1);
 }
 
@@ -342,18 +345,23 @@ function chao(x, y) {
   return ufs.some(e => e.isPointInFill(p)) ? "terra" : viz.isPointInFill(p) ? "vizinho" : "mar";
 }
 
+/* Distância e giro de cada posição possível para um nome, da melhor para a pior: perto do ponto e virado para fora do mapa. */
+const POSICOES = [5, 12, 20, 30, 42, 56, 72, 90].flatMap(d => [0, .3, -.3, .6, -.6, .9, -.9, 1.3, -1.3, 1.8, -1.8, 2.4, -2.4, Math.PI].map(a => [d, a]))
+  .sort((p, q) => p[0] + 24 * Math.abs(p[1]) - q[0] - 24 * Math.abs(q[1]));
+
 /* Coloca os nomes sem deixar um cair em cima do outro. Quem não couber aparece só ao passar o mouse. */
 function desenhaTextos(caixas, cel) {
   const fr = document.createDocumentFragment(), livre = b => b[0] > 3 && b[2] < W - 3 && b[1] > 3 && b[3] < H - 3 && !caixas.some(c => b[0] < c[2] && b[2] > c[0] && b[1] < c[3] && b[3] > c[1]);
   if (!cel) for (const id of ["zoom", "legenda"]) { const e = $(id); caixas.push([e.offsetLeft - 6, e.offsetTop - 6, e.offsetLeft + e.offsetWidth + 6, e.offsetTop + e.offsetHeight + 6]); }
   const { nos, base } = vista, meio = tela([G.largura * .5, G.altura * .47]), tam = cel ? 13.5 : 14.5, alt = tam + 3;
-  nos.slice(0, cel ? 7 : 12).forEach((n, i) => {
+  nos.slice(0, cel ? 8 : 12).forEach((n, i) => {
     const l = LOCAIS[n.l], parte = n.v / base;
-    if (parte < .012 && i > 3) return;
+    if (i && parte < .012) return;
     const nome = l.curto, num = pct(parte), larg = larguraTexto(nome + " ", `700 ${tam}px Overpass`) + larguraTexto(num, `500 ${tam}px Overpass`) + 3;
     const fora = Math.atan2(n.y - meio[1], n.x - meio[0]);
-    const angs = [0, .45, -.45, .9, -.9, 1.35, -1.35, 1.8, -1.8, 2.5, -2.5, Math.PI].map(a => fora + a);
-    for (const d of [5, 18, 34, 54, 80]) for (const a of angs) {
+    for (const [d, desvio] of POSICOES) {
+      if (i > (cel ? 4 : 5) && d > (cel ? 12 : 20)) continue;   // só os maiores podem ter o nome longe do ponto
+      const a = fora + desvio;
       const px = n.x + Math.cos(a) * (n.r + d), py = n.y + Math.sin(a) * (n.r + d), c = Math.cos(a);
       const x0 = c > .25 ? px : c < -.25 ? px - larg : px - larg / 2, y0 = py - alt / 2;
       const b = [x0 - 2, y0 - 1, x0 + larg + 2, y0 + alt + 1];
@@ -400,10 +408,10 @@ function desenhaLegenda() {
   const usados = new Set(vista.rotas.map(r => r.modal));
   $("legenda-modais").replaceChildren(...D.modais.filter(m => usados.has(m.id)).map(m => h("li", {}, h("i", { class: "b-" + m.id }), m.nome)));
   const n = vista.rotas.length;
-  $("legenda-largura").textContent = !n ? "Nenhum fluxo com lugar conhecido no mapa." : n < MAX_ROTAS ? "Quanto mais larga a faixa, maior o valor." : `Os ${n} maiores fluxos, ${pct(vista.cobre)} do valor. Faixa mais larga vale mais.`;
+  $("legenda-largura").textContent = !n ? "Nenhum fluxo com lugar conhecido no mapa." : vista.cobre > .985 ? "Quanto mais larga a faixa, maior o valor." : `${n < MAX_ROTAS ? "O mapa mostra" : `Os ${n} maiores fluxos,`} ${pct(vista.cobre)} do valor. Faixa mais larga vale mais.`;
   const lr = $("legenda-roubo");
   lr.hidden = !estado.roubo;
-  if (estado.roubo && !lr.children.length) lr.append(...[["--roubo3", "mais de 4 mil em 2021"], ["--roubo2", "100 a 999"], ["--roubo1", "menos de 100"]].map(([c, t]) => h("li", {}, h("i", { style: `background:var(${c})` }), t)));
+  if (estado.roubo && !lr.children.length) lr.append(...[["--roubo3", "mais de 4 mil roubos"], ["--roubo2", "100 a 999"], ["--roubo1", "menos de 100"]].map(([c, t]) => h("li", {}, h("i", { style: `background:var(${c})` }), t)));
 }
 
 /* Dica do mapa */
@@ -424,7 +432,7 @@ function acende(testa, no) {
   const ls = new Set(vista.rotas.filter(testa).map(r => r.l));
   for (const n of vista.nos) n.el.classList.toggle("apagado", no !== undefined ? n.l !== no : !ls.has(n.l));
 }
-const porKg = g => g.k ? `${peso(g.k)}, ${quilo(g.v / g.k)} por quilo` : "sem peso registrado";
+const porKg = g => g.k ? `${peso(g.k)}, ${quilo(g.vk / g.k)} por quilo` : "sem peso";
 const chaveModal = m => [h("i", { class: "chave b-" + m }), D.modais.find(x => x.id === m).nome];
 function aponta(alvo, cx, cy) {
   const d = alvo?.closest?.("[data-r],[data-l],[data-u]")?.dataset;
@@ -502,12 +510,13 @@ function aponta(alvo, cx, cy) {
     focaEm(...(estado.foco?.t === "l" && estado.foco.i === +l ? [null] : ["l", +l]));
     svg.querySelector(`[data-l="${l}"]`)?.focus();
   });
-  svg.addEventListener("focusin", e => {
+  /* No pai, e não no svg: o Chrome dá foco (e contorno) ao svg que escuta esses eventos. */
+  $("carta").addEventListener("focusin", e => {
     if (!e.target.matches?.(":focus-visible") || e.target.dataset.l === undefined) return;
     const c = e.target.getBoundingClientRect();
     aponta(e.target, c.right, c.top);
   });
-  svg.addEventListener("focusout", apaga);
+  $("carta").addEventListener("focusout", apaga);
   addEventListener("keydown", e => { if (e.key === "Escape") { apaga(); if (estado.foco) focaEm(null); } });
   $("zoom").addEventListener("click", e => { const z = e.target.dataset?.zoom; if (z !== undefined) aproxima(+z); });
 }
@@ -605,9 +614,9 @@ function desenhaRisco() {
   const todos = Object.entries(D.roubos).map(([u, [n]]) => ({ u, r: n / rTot, n, v: (porUf[u] || 0) / tot })).sort((a, b) => b.n - a.n);
   const dois = todos.slice(0, 2), linhas = todos.slice(0, 8), resto = todos.slice(8);
   linhas.push({ u: null, r: resto.reduce((t, x) => t + x.r, 0), n: resto.reduce((t, x) => t + x.n, 0), v: resto.reduce((t, x) => t + x.v, 0), qtd: resto.length });
-  const feito = exporta() ? "exportado" : "importado", oque = estado.produto < 0 ? "do valor " + feito : `${D.produtos[estado.produto].de} ${feito}`.replace(/exportado$|importado$/, exporta() ? "que sai do país" : "que entra no país");
-  $("t-risco").textContent = `${UF_NOME[dois[0].u]} e ${UF_NOME[dois[1].u]} têm ${pct(dois[0].r + dois[1].r)} dos roubos de carga e ${pct(dois[0].v + dois[1].v)} ${oque}`;
-  $("s-risco").textContent = `Parte de cada estado no total do país. Foram ${F[0].format(rTot)} roubos de carga registrados em 2021, o último ano com dados neste painel.`;
+  const oque = estado.produto < 0 ? `do valor ${exporta() ? "exportado" : "importado"}` : `${D.produtos[estado.produto].de} que o Brasil ${exporta() ? "exporta" : "importa"}`;
+  $("t-risco").textContent = `${UF_NOME[dois[0].u]} e ${UF_NOME[dois[1].u]} têm ${pct(dois[0].r + dois[1].r)} dos roubos de carga, e por eles ${exporta() ? "sai" : "entra"} ${pct(dois[0].v + dois[1].v)} ${oque}`;
+  $("s-risco").textContent = `Parte de cada estado no total do país. São ${F[0].format(rTot)} roubos de carga registrados em um ano, quase todos em 2021, o último com dados neste painel.`;
   $("k-valor").textContent = `Valor que ${exporta() ? "sai" : "entra"} pelo estado`;
   const max = Math.max(...linhas.flatMap(l => [l.r, l.v])), larg = x => `width:calc((100% - 96px) * ${x / max})`;
   $("risco").replaceChildren(h("tbody", {}, ...linhas.map(l => h("tr", {}, h("th", { scope: "row" }, l.u ? UF_NOME[l.u] : `Outros ${l.qtd}`),
@@ -617,7 +626,7 @@ function desenhaRisco() {
 /* ---------- Tabela completa ---------- */
 
 function linhasTabela() {
-  const c = estado.colunaTabela, val = { v: g => g.v, k: g => g.k, q: g => g.k ? g.v / g.k : 0 }[c];
+  const c = estado.colunaTabela, val = { v: g => g.v, k: g => g.k, q: g => g.k ? g.vk / g.k : 0 }[c];
   return soma(recorte(), f => (f.u * 1000 + f.l) * 10 + f.m).sort((a, b) => val(b) - val(a));
 }
 function desenhaTabela() {
@@ -630,7 +639,7 @@ function desenhaTabela() {
       const l = LOCAIS[g.l], m = D.modais[g.m], modal = () => [h("i", { class: "chave b-" + m.id }), m.nome];
       return h("tr", {}, h("td", {}, nomeUf(g.u), h("span", { class: "so-cel" }, ` por ${l.curto}`), h("small", { class: "so-cel" }, ...modal())),
         h("td", { class: "so-larga" }, l.nome), h("td", { class: "so-larga" }, ...modal()),
-        h("td", { class: "num" }, dinheiro(g.v)), h("td", { class: "num" }, peso(g.k)), h("td", { class: "num" }, g.k ? quilo(g.v / g.k) : "sem peso"));
+        h("td", { class: "num" }, dinheiro(g.v)), h("td", { class: "num" }, g.k ? peso(g.k) : "sem peso"), h("td", { class: "num" }, g.k ? quilo(g.vk / g.k) : "sem peso"));
     })));
   const b = $("mais-fluxos"), faltam = ls.length - abertos.fluxos;
   b.hidden = faltam <= 0;
@@ -675,9 +684,7 @@ function escolheProduto(i) { estado.produto = i; abertos.fluxos = 12; atualiza()
   $("mais-fluxos").addEventListener("click", () => { abertos.fluxos += 50; desenhaTabela(); });
   $("copiar").addEventListener("click", copia);
 
-  $("aviso").hidden = !D.meta.ficticio;
-  $("conferencia").textContent = D.meta.conferidos ? `Os ${D.meta.conferidos} arquivos anuais usados aqui batem com os totais que o próprio MDIC publica.` : "";
-  $("rodape").textContent = `Dados até ${D.meta.ultimo}. Painel gerado em ${D.meta.gerado}. Contornos do mapa: ${G.fonte || "Natural Earth"}.`;
+  $("rodape").textContent = `Dados até ${D.meta.ultimo}, publicados pelo MDIC em ${D.meta.atualizado}. Painel gerado em ${D.meta.gerado}. Contornos do mapa: ${G.fonte}.`;
 
   try {
     const g = JSON.parse(sessionStorage.getItem("fluxos") || "{}");
