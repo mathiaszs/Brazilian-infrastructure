@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from coletor import comex, montagem
+from coletor import comex, montagem, roubos
 from coletor.produtos import EXCECOES, GRUPOS, ORDEM, grupo_de
 from coletor.ufs import SIGLAS
 from testes.api_falsa import ApiFalsa
@@ -79,7 +79,7 @@ class PontaAPonta(unittest.TestCase):
         cls.locais, cls.codigos = comex.carrega_locais()
         cls.somas = comex.coleta(cls.api, cls.codigos, calado)
         with tempfile.TemporaryDirectory() as t:
-            montagem.grava(montagem.monta(cls.somas, cls.locais, montagem.le_roubos(), {}), Path(t) / "dados.js")
+            montagem.grava(montagem.monta(cls.somas, cls.locais, roubos.le_csv()[1], {}), Path(t) / "dados.js")
             cls.d = json.loads((Path(t) / "dados.js").read_text("utf-8").split("window.DADOS = ")[1].rstrip(";\n"))
 
     def certo(self, s, ini, fim, filtro=lambda r: True, campo="v"):
@@ -137,7 +137,8 @@ class PontaAPonta(unittest.TestCase):
             for s in comex.SENTIDOS:
                 for g, u, loc, m, *_ in partes(per[s]["fluxos"], 6):
                     self.assertTrue(g < len(d["produtos"]) and u < len(d["ufs"]) and loc < len(d["locais"]) and m < 4)
-        self.assertEqual(len(d["roubos"]), 27)
+        self.assertEqual(d["roubos"].keys(), d["dados"].keys())
+        self.assertTrue(all(list(r["uf"]) == SIGLAS for r in d["roubos"].values()))
 
     def test_resposta_cortada_interrompe_a_coleta(self):
         for detalhe in ("urf", "country"):

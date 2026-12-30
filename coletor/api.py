@@ -3,20 +3,12 @@
 Documentação: https://api-comexstat.mdic.gov.br/docs
 """
 import gzip
-import http.client
 import json
-import time
-import urllib.error
-import urllib.request
-import zlib
 from pathlib import Path
 
+from .rede import SemResposta, busca
+
 ENDERECO = "https://api-comexstat.mdic.gov.br"
-TENTATIVAS = 6
-
-
-class SemResposta(Exception):
-    pass
 
 
 class ComexStat:
@@ -65,30 +57,12 @@ class ComexStat:
         return linhas
 
     def _pede(self, caminho, corpo=None):
-        pedido = urllib.request.Request(ENDERECO + caminho, headers={
-            "User-Agent": "painel-de-fluxos/1.0", "Accept": "application/json",
-            "Accept-Encoding": "gzip", "Content-Type": "application/json"},
-            data=json.dumps(corpo).encode() if corpo else None)
-        for n in range(1, TENTATIVAS + 1):
-            espera = 2 ** n
-            try:
-                with urllib.request.urlopen(pedido, timeout=180) as r:
-                    bruto = r.read()
-                    if r.headers.get("Content-Encoding") == "gzip":
-                        bruto = gzip.decompress(bruto)
-                resposta = json.loads(bruto)
-                if resposta.get("success"):
-                    return resposta["data"]
-                erro = resposta.get("message") or "resposta sem sucesso"
-            except urllib.error.HTTPError as e:
-                if e.code not in (408, 429) and e.code < 500:
-                    raise SemResposta(f"O Comex Stat recusou o pedido (HTTP {e.code}).") from e
-                erro = f"HTTP {e.code}"
-                if (e.headers.get("Retry-After") or "").isdigit():
-                    espera = max(espera, int(e.headers["Retry-After"]))
-            except (OSError, EOFError, http.client.HTTPException, zlib.error, ValueError) as e:
-                erro = str(e) or type(e).__name__     # sem conexão, resposta cortada ou ilegível
-            if n < TENTATIVAS:
-                self.avisa(f"  {erro}; nova tentativa em {espera} s")
-                time.sleep(espera)
-        raise SemResposta(f"O Comex Stat não respondeu: {erro}")
+        return busca(ENDERECO + caminho, _le_resposta, json.dumps(corpo).encode() if corpo else None,
+                     {"Accept": "application/json", "Content-Type": "application/json"}, self.avisa)
+
+
+def _le_resposta(bruto):
+    resposta = json.loads(bruto)
+    if not resposta.get("success"):
+        raise ValueError(resposta.get("message") or "resposta sem sucesso")
+    return resposta["data"]

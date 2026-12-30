@@ -7,7 +7,7 @@ import unittest
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from unittest import mock
 
-from coletor import api
+from coletor import api, rede
 
 LINHAS = [{"year": "2026", "metricFOB": "10", "metricKG": "2"}]
 
@@ -52,7 +52,7 @@ class Cliente(unittest.TestCase):
         self.pasta = tempfile.TemporaryDirectory()
         self.esperas = []
         for m in (mock.patch.object(api, "ENDERECO", f"http://127.0.0.1:{self.srv.server_port}"),
-                  mock.patch.object(api.time, "sleep", self.esperas.append),
+                  mock.patch.object(rede.time, "sleep", self.esperas.append),
                   mock.patch.dict("os.environ", {"no_proxy": "127.0.0.1"})):
             m.start()
             self.addCleanup(m.stop)
@@ -75,15 +75,15 @@ class Cliente(unittest.TestCase):
 
     def test_nao_insiste_em_pedido_recusado(self):
         Servidor.falhas = [400]
-        with self.assertRaises(api.SemResposta):
+        with self.assertRaises(rede.SemResposta):
             self.cliente().consulta("exp", 2026, 1, 11)
         self.assertEqual(len(Servidor.pedidos), 1)
 
     def test_desiste_depois_de_varias_tentativas(self):
         Servidor.falhas = [500] * 20
-        with self.assertRaisesRegex(api.SemResposta, "HTTP 500"):
+        with self.assertRaisesRegex(rede.SemResposta, "HTTP 500"):
             self.cliente().consulta("exp", 2026, 1, 11)
-        self.assertEqual(len(Servidor.pedidos), api.TENTATIVAS)
+        self.assertEqual(len(Servidor.pedidos), rede.TENTATIVAS)
 
     def test_nao_baixa_duas_vezes_e_funciona_sem_internet(self):
         self.cliente().consulta("imp", 2025, 12, 12, ("heading", "via"), True)
@@ -91,7 +91,7 @@ class Cliente(unittest.TestCase):
         self.cliente().consulta("imp", 2025, 12, 12, ("heading", "via"), True)
         self.assertEqual(self.cliente(baixar=False).consulta("imp", 2025, 12, 12, ("heading", "via"), True), LINHAS)
         self.assertEqual(len(Servidor.pedidos), 1)
-        with self.assertRaisesRegex(api.SemResposta, "Falta"):
+        with self.assertRaisesRegex(rede.SemResposta, "Falta"):
             self.cliente(baixar=False).consulta("exp", 2024, 1, 12)
 
 

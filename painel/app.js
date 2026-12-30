@@ -83,6 +83,14 @@ function total(p = estado.produto, m = estado.modal, qual = "totais") {
   }
   return t;
 }
+/* Roubos de carga no período: { faixa, total: [casos, variação], uf: { SP: [casos, variação, meses sem dado] } }.
+   Casos é null quando o estado não informou nenhum mês, o que é diferente de zero. */
+const roubos = () => D.roubos[estado.periodo];
+/* O Ministério da Justiça às vezes publica um mês depois do MDIC; aí os 12 meses dos roubos são outros. */
+const roubosEmDia = () => roubos().faixa === periodo().faixa;
+const CORES_ROUBO = [["r3", 1000, "mil ou mais"], ["r2", 100, "100 a 999"], ["r1", 0, "menos de 100"], ["r0", null, "sem dados"]];
+const corRoubo = casos => CORES_ROUBO.find(([, min]) => min === null || (casos !== null && casos >= min))[0];
+
 function soma(linhas, chave) {
   const mapa = new Map();
   for (const f of linhas) {
@@ -237,7 +245,9 @@ const camadaBase = s("g"), camadaRotas = s("g"), camadaNos = s("g"), camadaTexto
 {
   camadaBase.append(s("path", { class: "grade", d: GRADE.map(g => "M" + g.pts.map(p => p.map(n => n.toFixed(1)).join(" ")).join("L")).join("") }), s("path", { class: "vizinho", d: G.vizinhos }));
   for (const [u, g] of Object.entries(G.ufs)) camadaBase.append(s("path", { class: "uf", d: g.d, "data-u": D.ufs.indexOf(u) }));
-  svg.append(camadaBase, camadaRotas, camadaTexto, camadaNos);
+  const riscado = s("pattern", { id: "riscado", width: 7, height: 7, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" });
+  riscado.append(s("rect", { class: "r1", width: 7, height: 7 }), s("rect", { class: "risco-fundo", width: 2, height: 7 }));
+  svg.append(riscado, camadaBase, camadaRotas, camadaTexto, camadaNos);
 }
 
 function mede() {
@@ -303,8 +313,9 @@ function desenhaMapa() {
   const cel = W < 640, { rotas, nos, base } = vista;
   camadaBase.setAttribute("transform", `translate(${ox * zoom.k + zoom.x} ${oy * zoom.k + zoom.y}) scale(${esc * zoom.k})`);
   for (const p of camadaBase.querySelectorAll(".uf")) {
-    const u = +p.dataset.u, n = (D.roubos[D.ufs[u]] || [0])[0];
-    p.setAttribute("class", "uf" + (estado.roubo ? (n >= 1000 ? " r3" : n >= 100 ? " r2" : "") : "") + (estado.foco?.t === "u" && estado.foco.i === u ? " ativo" : ""));
+    const u = +p.dataset.u, cor = estado.roubo ? corRoubo(roubos().uf[D.ufs[u]][0]) : "";
+    p.style.fill = cor === "r0" ? "url(#riscado)" : "";
+    p.setAttribute("class", "uf" + (cor && " " + cor) + (estado.foco?.t === "u" && estado.foco.i === u ? " ativo" : ""));
   }
 
   const vmax = rotas[0]?.v || 1, nmax = nos[0]?.v || 1, zk = Math.sqrt(zoom.k);
@@ -411,7 +422,9 @@ function desenhaLegenda() {
   $("legenda-largura").textContent = !n ? "Nenhum fluxo com lugar conhecido no mapa." : vista.cobre > .985 ? "Quanto mais larga a faixa, maior o valor." : `${n < MAX_ROTAS ? "O mapa mostra" : `Os ${n} maiores fluxos,`} ${pct(vista.cobre)} do valor. Faixa mais larga vale mais.`;
   const lr = $("legenda-roubo");
   lr.hidden = !estado.roubo;
-  if (estado.roubo && !lr.children.length) lr.append(...[["--roubo3", "mais de 4 mil roubos"], ["--roubo2", "100 a 999"], ["--roubo1", "menos de 100"]].map(([c, t]) => h("li", {}, h("i", { style: `background:var(${c})` }), t)));
+  if (!estado.roubo) return;
+  const usadas = new Set(Object.values(roubos().uf).map(([n]) => corRoubo(n)));
+  lr.replaceChildren(...CORES_ROUBO.filter(([c]) => usadas.has(c)).map(([c, , t]) => h("li", {}, h("i", { class: c }), t)));
 }
 
 /* Dica do mapa */
@@ -447,10 +460,16 @@ function aponta(alvo, cx, cy) {
     const tops = vista.rotas.filter(r => r.l === i).slice(0, 3).map(r => D.ufs[r.u]).join(", ");
     mostraDica(cx, cy, LOCAIS[i].nome, [`${pct(n.v / vista.base)} do valor ${estado.foco ? "neste recorte" : exporta() ? "exportado" : "importado"}`, porKg(n), tops ? `${exporta() ? "Vem principalmente de" : "Vai principalmente para"} ${tops}` : ""], dinheiro(n.v));
   } else {
-    const i = +d.u, g = vista.ufs.get(i), rb = D.roubos[D.ufs[i]];
+    const i = +d.u, g = vista.ufs.get(i), [casos, x, faltam] = roubos().uf[D.ufs[i]];
     acende(r => r.u === i);
     const linhas = g ? [`${pct(g.v / vista.base)} do valor`, porKg(g)] : [];
-    if (rb) linhas.push(`${F[0].format(rb[0])} ${rb[0] === 1 ? "roubo" : "roubos"} de carga em ${rb[1]}`);
+    if (casos === null) linhas.push("O estado não informou os roubos de carga");
+    else {
+      linhas.push((casos ? `${F[0].format(casos)} ${casos === 1 ? "roubo" : "roubos"} de carga` : "Nenhum roubo de carga registrado")
+        + (roubosEmDia() ? "" : ` de ${roubos().faixa}`)
+        + (casos >= 50 && Math.abs(x) >= .005 ? `, ${pct(Math.abs(x))} a ${x < 0 ? "menos" : "mais"} que um ano antes` : ""));
+      if (faltam) linhas.push(`Roubos: ${faltam === 1 ? "falta 1 mês" : `faltam ${faltam} meses`} nos dados`);
+    }
     mostraDica(cx, cy, nomeUf(i), linhas, g ? dinheiro(g.v) : "Nada nesse recorte");
   }
 }
@@ -609,14 +628,17 @@ svgM.addEventListener("pointerleave", () => { dicaM.hidden = true; mira?.guia.se
 /* ---------- Roubo de carga ---------- */
 
 function desenhaRisco() {
-  const tot = total().v || 1, rTot = Object.values(D.roubos).reduce((t, r) => t + r[0], 0), porUf = {};
+  const R = roubos(), tot = total().v || 1, [rTot, x] = R.total, porUf = {};
   for (const f of recorte(false)) if (f.l !== ND_LOCAL) porUf[LOCAIS[f.l].uf] = (porUf[LOCAIS[f.l].uf] || 0) + f.v;
-  const todos = Object.entries(D.roubos).map(([u, [n]]) => ({ u, r: n / rTot, n, v: (porUf[u] || 0) / tot })).sort((a, b) => b.n - a.n);
+  const todos = Object.entries(R.uf).map(([u, [n]]) => ({ u, r: (n || 0) / rTot, n: n || 0, v: (porUf[u] || 0) / tot })).sort((a, b) => b.n - a.n);
   const dois = todos.slice(0, 2), linhas = todos.slice(0, 8), resto = todos.slice(8);
   linhas.push({ u: null, r: resto.reduce((t, x) => t + x.r, 0), n: resto.reduce((t, x) => t + x.n, 0), v: resto.reduce((t, x) => t + x.v, 0), qtd: resto.length });
   const oque = estado.produto < 0 ? `do valor ${exporta() ? "exportado" : "importado"}` : `${D.produtos[estado.produto].de} que o Brasil ${exporta() ? "exporta" : "importa"}`;
   $("t-risco").textContent = `${UF_NOME[dois[0].u]} e ${UF_NOME[dois[1].u]} têm ${pct(dois[0].r + dois[1].r)} dos roubos de carga, e por eles ${exporta() ? "sai" : "entra"} ${pct(dois[0].v + dois[1].v)} ${oque}`;
-  $("s-risco").textContent = `Parte de cada estado no total do país. São ${F[0].format(rTot)} roubos de carga registrados em um ano, quase todos em 2021, o último com dados neste painel.`;
+  const muda = x === null ? "" : `, ${Math.abs(x) < .005 ? "estável" : `${x < 0 ? "queda" : "alta"} de ${pct(Math.abs(x))}`} em relação ${roubosEmDia() ? periodo().antes : "aos 12 meses anteriores"}`;
+  const furos = Object.entries(R.uf).filter(([, r]) => r[2]).map(([u, [n, , m]]) => `${UF_NOME[u]} (${n === null ? "não informou" : m === 1 ? "falta 1 mês" : `faltam ${m} meses`})`);
+  $("s-risco").textContent = `Parte de cada estado no total do país. Foram ${F[0].format(rTot)} roubos de carga de ${R.faixa}${muda}.`
+    + (!furos.length ? "" : furos.length > 4 ? ` Dados incompletos em ${furos.length} estados.` : ` Dados incompletos: ${furos.join(", ").replace(/, ([^,]*)$/, " e $1")}.`);
   $("k-valor").textContent = `Valor que ${exporta() ? "sai" : "entra"} pelo estado`;
   const max = Math.max(...linhas.flatMap(l => [l.r, l.v])), larg = x => `width:calc((100% - 96px) * ${x / max})`;
   $("risco").replaceChildren(h("tbody", {}, ...linhas.map(l => h("tr", {}, h("th", { scope: "row" }, l.u ? UF_NOME[l.u] : `Outros ${l.qtd}`),
@@ -684,7 +706,7 @@ function escolheProduto(i) { estado.produto = i; abertos.fluxos = 12; atualiza()
   $("mais-fluxos").addEventListener("click", () => { abertos.fluxos += 50; desenhaTabela(); });
   $("copiar").addEventListener("click", copia);
 
-  $("rodape").textContent = `Dados até ${D.meta.ultimo}, publicados pelo MDIC em ${D.meta.atualizado}. Painel gerado em ${D.meta.gerado}. Contornos do mapa: ${G.fonte}.`;
+  $("rodape").textContent = `Dados até ${D.meta.ultimo}, publicados pelo MDIC em ${D.meta.atualizado}. Roubos de carga conforme a base do Ministério da Justiça de ${D.meta.roubos}. Painel gerado em ${D.meta.gerado}. Contornos do mapa: ${G.fonte}.`;
 
   try {
     const g = JSON.parse(sessionStorage.getItem("fluxos") || "{}");

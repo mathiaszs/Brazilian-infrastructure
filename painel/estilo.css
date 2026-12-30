@@ -73,7 +73,7 @@ h1 { font-size: clamp(28px, 2.7vw, 38px); line-height: 1.06; font-weight: 800; l
 .vizinho { fill: var(--vizinho) }
 .uf { fill: var(--terra); stroke: var(--divisa); stroke-width: 1; vector-effect: non-scaling-stroke; cursor: pointer }
 .uf:hover, .uf.ativo { stroke: var(--tinta); stroke-width: 1.6 }
-.r2 { fill: var(--roubo2) } .r3 { fill: var(--roubo3) }
+.r1 { fill: var(--roubo1) } .r2 { fill: var(--roubo2) } .r3 { fill: var(--roubo3) } .risco-fundo { fill: var(--divisa) }
 .rota { fill-opacity: .68; stroke: var(--terra); stroke-width: .6; stroke-opacity: .7 }
 .rota-alvo { fill: none; stroke: transparent; cursor: pointer }
 .rota.apagada { fill-opacity: .1; stroke-opacity: 0 }
@@ -104,6 +104,8 @@ h1 { font-size: clamp(28px, 2.7vw, 38px); line-height: 1.06; font-weight: 800; l
 .legenda li { display: flex; align-items: center; gap: 9px }
 .legenda li i { flex: none; width: 24px; height: 9px; border-radius: 2px }
 #legenda-roubo i { height: 14px; border: 1px solid var(--divisa) }
+#legenda-roubo .r1 { background: var(--roubo1) } #legenda-roubo .r2 { background: var(--roubo2) } #legenda-roubo .r3 { background: var(--roubo3) }
+#legenda-roubo .r0 { background: repeating-linear-gradient(135deg, var(--divisa) 0 2px, var(--roubo1) 2px 7px) }
 #legenda-largura { color: var(--tinta2) }
 .caixa { display: flex; align-items: center; gap: 9px; min-height: 32px; border-top: 1px solid var(--linha); padding-top: 7px; cursor: pointer }
 .caixa input { width: 18px; height: 18px; margin: 0; accent-color: var(--tinta); flex: none }

@@ -6,11 +6,11 @@ Formato de window.DADOS (listas achatadas, para o arquivo ficar pequeno):
   dados[periodo][sentido].antes   igual a totais, para o período de comparação
   dados[periodo][sentido].paises  [produto ou -1, modal ou -1, país, valor em mil US$, ...]
   mensal[sentido]                 [[produto, modal, [valor em mil US$ de cada mês]], ...]
+  roubos[periodo]                 {faixa, total: [casos, variação], uf: {SP: [casos, variação, meses sem dado]}}
 Produto, uf, local, modal e país são posições nas listas do próprio arquivo.
 """
-import csv
 import json
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 
 from .comex import ANOS_NO_SELETOR, MODAIS, SENTIDOS
@@ -87,7 +87,34 @@ def _paises(somas, lista, posicao):
     return saida
 
 
-def monta(somas, locais, roubos, meta):
+def _roubos(serie, pers):
+    """Roubos de carga nos 12 meses de cada período. Um estado que não informou nenhum mês fica com casos = None.
+
+    Se a base do ministério ainda não chegou ao fim do período, valem os 12 meses mais recentes que
+    a maioria dos estados já informou. A variação só compara meses que o estado informou nos dois anos.
+    """
+    informaram = Counter(m for (m, _), n in serie.items() if n is not None)
+    ultimo = max(m for m, n in informaram.items() if n > len(SIGLAS) / 2)
+    saida = {}
+    for p in pers:
+        fim = min(p["fim"], ultimo)
+        ufs, casos, agora, antes = {}, 0, 0, 0
+        for uf in SIGLAS:
+            meses = [(serie.get((m, uf)), serie.get((m - 12, uf))) for m in range(fim - 11, fim + 1)]
+            tem = [n for n, _ in meses if n is not None]
+            pares = [x for x in meses if None not in x]
+            a, b = sum(x for x, _ in pares), sum(x for _, x in pares)
+            ufs[uf] = [sum(tem) if tem else None, _variacao(a, b), 12 - len(tem)]
+            casos, agora, antes = casos + sum(tem), agora + a, antes + b
+        saida[p["id"]] = {"faixa": f"{rotulo_mes(fim - 11)} a {rotulo_mes(fim)}", "total": [casos, _variacao(agora, antes)], "uf": ufs}
+    return saida
+
+
+def _variacao(agora, antes):
+    return round(agora / antes - 1, 4) if antes else None
+
+
+def monta(somas, locais, serie_roubos, meta):
     pers = periodos(*somas["ultimo"])
     ultimo, inicio = pers[0]["fim"], somas["anos"][0] * 12
     n_uf = {x: i for i, x in enumerate(SIGLAS + ["ND"])}
@@ -125,18 +152,8 @@ def monta(somas, locais, roubos, meta):
         "paises": lista_paises,
         "mensal": {"inicio": [inicio // 12, 1], **mensal},
         "dados": dados,
-        "roubos": roubos,
+        "roubos": _roubos(serie_roubos, pers),
     }
-
-
-def le_roubos(arquivo=Path(__file__).with_name("roubo_carga.csv")):
-    """Último número disponível de cada estado: {"SP": [6529, 2021], ...}."""
-    ultimo = {}
-    with open(arquivo, encoding="utf-8", newline="") as f:
-        for r in csv.DictReader(f, delimiter=";"):
-            if r["uf"] not in ultimo or int(r["ano"]) > ultimo[r["uf"]][1]:
-                ultimo[r["uf"]] = [int(r["ocorrencias"]), int(r["ano"])]
-    return dict(sorted(ultimo.items()))
 
 
 def grava(dados, destino):
