@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR" data-site="-1538079433"><head>
+<html lang="pt-BR" data-site="2004419725"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- cabeca:inicio (preenchido pelo SITE; não edite à mão) -->
@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#E3B33B">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cpath%20fill%3D%22%23E3B33B%22%20d%3D%22M0%200h32v32H0z%22%2F%3E%3Cpath%20fill%3D%22%2317201B%22%20d%3D%22M14%204h4v5h-4zM15%2011h4v5h-4zM14%2018h4v5h-4zM12%2025h4v4h-4z%22%2F%3E%3C%2Fsvg%3E">
-<link rel="preload" as="image" type="image/avif" imagesrcset="assets/img/hero-480.avif 480w, assets/img/hero-768.avif 768w, assets/img/hero-1200.avif 1200w, assets/img/hero-1800.avif 1800w" imagesizes="(min-width:960px) 59vw, 74vh" fetchpriority="high">
+<link rel="preload" as="image" type="image/avif" imagesrcset="assets/img/hero-480.avif 480w, assets/img/hero-768.avif 768w, assets/img/hero-1200.avif 1200w, assets/img/hero-1800.avif 1800w" imagesizes="(min-width:960px) 59vw, max(100vw, 61vh)" fetchpriority="high">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;family=Schibsted+Grotesk:wght@500;800&amp;display=swap">
@@ -65,9 +65,13 @@ const SITE = {
     estudio: ["assets/img/e1","assets/img/e2","assets/img/e3"],
     compartilhar: "assets/img/og.jpg",         // 1200x630, aparece no preview do WhatsApp
     alt: {                                     // descrição das fotos para quem usa leitor de tela
-      hero: "", metodo: ["","","",""],
-      reformer: "", cadillac: "", chair: "", barrel: "",
-      estudio: ["","",""]
+      hero: "Pessoa de costas, com as mãos se encontrando entre as escápulas",
+      metodo: ["Tronco em ponte, com as costelas abertas","Pernas estendidas nas alças do reformer","Costas arqueadas para a frente, com as vértebras em relevo","Alongamento lateral sentado no reformer"],
+      reformer: "Pessoa deitada no carrinho do reformer, puxando as alças",
+      cadillac: "Pessoa suspensa nas barras do Cadillac",
+      chair: "Chair de madeira e estofado cinza, com o pedal à frente",
+      barrel: "Barrel de madeira com arco estofado",
+      estudio: ["Fileira de reformers junto às janelas","Reformer ao lado da parede de tijolo","Salão do estúdio com teto de madeira"]
     }
   },
   video: "",                       // ex.: "assets/video/hero.mp4" ("" desliga)
@@ -137,7 +141,7 @@ const SITE = {
     formatos: { titulo:"Formatos e|frequência", porSemana:"por semana",
       nota:"Valores enviados pelo WhatsApp.",
       notaPrecos:"Valores por mês.",
-      botao:"Perguntar sobre {formato}, {freq} por semana",
+      botao:"Perguntar sobre {formato} {freq}",
       mensagem:"Olá! Vi o site e quero saber mais sobre o formato {formato}, {freq} por semana." },
     equipe:  { titulo:"Equipe" },
     grade:   { titulo:"Grade da|semana",
@@ -166,7 +170,7 @@ const SITE = {
 <script>
 /* Se o JavaScript falhar, a classe sai e nada fica escondido. */
 document.documentElement.classList.add("js");
-setTimeout(function(){ if(!window.EIXO_OK) document.documentElement.classList.remove("js"); }, 4000);
+setTimeout(function(){ if(!window.SITE_OK) document.documentElement.classList.remove("js"); }, 4000);
 /* Foto sem .avif cai para .webp; foto que não existe vira um aviso discreto. */
 document.addEventListener("error", function(e){
   var i = e.target; if(i.tagName !== "IMG" || !i.closest(".f")) return;
@@ -202,8 +206,8 @@ summary::-webkit-details-marker{display:none}
 /* ---------- títulos: uma máscara por linha ---------- */
 .tit{container-type:inline-size}
 .tit>*{font:800 min(var(--t,var(--t-h2)),calc(100cqi/var(--em,6)))/var(--lh-tight) var(--f-display);letter-spacing:var(--track-display)}
-.l{display:block;overflow:hidden;white-space:nowrap;padding:.1em .06em .16em 0;margin:-.1em 0 -.16em}
-.l>span{display:block}
+.l{display:block;overflow:hidden;white-space:nowrap;margin:-.1em 0 -.16em}
+.l>span{display:block;padding:.1em .06em .16em 0}
 
 /* ---------- botões ---------- */
 .bt{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:.5rem 1.5rem;background:var(--accent);color:var(--ink);font-weight:600;line-height:1.2;text-decoration:none;border-radius:var(--radius);text-align:center}
@@ -225,7 +229,9 @@ summary::-webkit-details-marker{display:none}
 /* ---------- 0 faixa e 1 cabeçalho ---------- */
 .faixa{height:28px;display:flex;align-items:center;justify-content:center;background:var(--accent);color:var(--ink);font-size:min(var(--t-small),3.05vw);font-weight:500;line-height:1;white-space:nowrap}
 .topo{position:sticky;top:0;z-index:40;height:var(--topo);display:flex;align-items:center;justify-content:space-between;padding:0 var(--gutter);color:var(--surface)}
-.topo.solido{background:var(--bg);color:var(--ink)}
+.topo::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--bg);clip-path:inset(0 0 100% 0)}
+.topo.solido{color:var(--ink)}
+.topo.solido::before{clip-path:inset(0)}
 .topo__nome{font:800 1.25rem/1 var(--f-display);letter-spacing:-.02em;text-decoration:none;min-height:44px;display:flex;align-items:center}
 .topo__menu{font-weight:600;min-height:44px;min-width:44px;padding-left:1rem;text-align:right}
 .topo__ag{display:none}
@@ -248,7 +254,10 @@ html:not(.js) .topo__menu{display:none}
 .hero .tit-h1{font:800 min(var(--t-h1),calc((100cqi - 2*var(--gutter))/var(--em,6)))/var(--lh-tight) var(--f-display);letter-spacing:var(--track-display)}
 .hero .hero__eco{display:none}
 .hero__fatos{text-wrap:balance;margin:1rem 0 1.25rem;line-height:1.4;font-size:1rem}
-.hero__fatos span{white-space:nowrap}
+.hero__fatos{overflow:hidden}
+.hero__fatos>span{display:block;margin-left:-.95em}
+.hero__fatos span span{display:inline-block;white-space:nowrap}
+.hero__fatos span span::before{content:"·";display:inline-block;width:.95em;text-align:center}
 .hero .bt{width:100%}
 
 /* ---------- 3 quatro tempos ---------- */
@@ -301,7 +310,10 @@ html:not(.js) .topo__menu{display:none}
 .mx input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
 .mx label>span{display:flex;flex-direction:column;justify-content:center;min-height:4.5rem;padding:.35rem .6rem;border-radius:var(--radius);font:800 clamp(3rem,2.2rem + 4vw,6.5rem)/.9 var(--f-display);letter-spacing:-.05em}
 .mx small{font:500 var(--t-small)/1.3 var(--f-body);letter-spacing:0}
-.mx input:checked+span{background:var(--accent);color:var(--ink)}
+.mx label>span{position:relative;isolation:isolate}
+.mx label>span::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--accent);border-radius:var(--radius);clip-path:inset(0 100% 0 0)}
+.mx input:checked+span{color:var(--ink)}
+.mx input:checked+span::before{clip-path:inset(0)}
 .mx input:focus-visible+span{outline:2px solid var(--surface);outline-offset:3px}
 .mx__f{display:grid;gap:1rem}
 .mx__f .bt{background:var(--surface)}
@@ -342,6 +354,7 @@ html:not(.js) .topo__menu{display:none}
 .est__e span{display:block}
 .est__b{display:grid;gap:.75rem}
 .mapa{grid-column:1/-1;margin:1.25rem var(--gutter) 0 0;aspect-ratio:4/3;background:var(--ink);color:var(--surface);border-radius:var(--radius);overflow:hidden}
+@media (min-width:700px){.mapa{aspect-ratio:5/2}}
 .mapa button{width:100%;height:100%;padding:1.25rem;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;text-align:left}
 .mapa button b{font:800 clamp(2rem,1.4rem + 3vw,4rem)/.95 var(--f-display);letter-spacing:var(--track-display)}
 .mapa iframe{width:100%;height:100%;border:0}
@@ -378,9 +391,9 @@ html:not(.js) .mapa{display:none}
 .rod summary{text-decoration:underline;text-underline-offset:.25em}
 
 /* ---------- barra inferior ---------- */
-.barra{position:fixed;inset:auto 0 0;z-index:30;padding:.625rem var(--gutter) max(.625rem,env(safe-area-inset-bottom));visibility:hidden;transform:translateY(110%)}
+.barra{position:fixed;inset:auto 0 0;z-index:30;background:var(--accent);padding-bottom:env(safe-area-inset-bottom);visibility:hidden;transform:translateY(110%)}
 .barra.on{visibility:visible;transform:none}
-.barra .bt{width:100%}
+.barra .bt{width:100%;min-height:60px;border-radius:0}
 
 /* ---------- coluna lateral ---------- */
 .coluna{display:none;position:fixed;z-index:35;left:9px;top:50%;height:min(474px,72svh);transform:translateY(-50%);flex-direction:column;justify-content:space-between;pointer-events:none;mix-blend-mode:difference}
@@ -421,8 +434,6 @@ html:not(.js) .mapa{display:none}
  .tempo__t{grid-column:1;min-height:74vh;display:flex;flex-direction:column;justify-content:center;margin-left:calc(var(--x)*.62)}
  .tempo h3{font-size:min(8.5rem,10.5cqi)}
  .tempo .f{grid-column:2;grid-row:1/span 4;position:sticky;top:calc(var(--topo) + 3vh);height:min(82vh,46rem);width:100%;aspect-ratio:auto;margin:0;align-self:start}
- .js .tempo .f{clip-path:inset(0 0 0 100%)}
- .js .tempo.ativo .f,.js .tempo.passou .f{clip-path:inset(0)}
 
  .ap{grid-template-columns:repeat(12,1fr);column-gap:var(--vao);align-items:end}
  .ap .f{grid-row:1}
@@ -472,6 +483,66 @@ html:not(.js) .mapa{display:none}
  .rod__g{grid-template-columns:5fr 4fr 3fr;gap:3rem var(--vao)}
  .rod details{grid-column:1/-1}
 }
+
+/* ==========================================================================
+   MOVIMENTO: só transform, opacity e clip-path.
+   As classes .on, .ativo e .fora vêm do JavaScript; sem ele, tudo está visível.
+   ========================================================================== */
+@keyframes respira{to{transform:scale(1.04)}}
+@keyframes vertebra{from{opacity:.25;transform:translateX(-4px)}to{opacity:1;transform:none}}
+@keyframes cortina{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
+
+@media (prefers-reduced-motion:no-preference){
+ /* coluna articulada: uma linha depois da outra */
+ .js [data-in] .l>span,.js .hero__h .l>span{transform:translateY(105%)}
+ .js .on .l>span,.js .hero__h.on .l>span{transform:none;transition:transform 900ms var(--ease-controle)}
+ .js .on .l:nth-child(2)>span{transition-delay:80ms}
+ .js .on .l:nth-child(3)>span{transition-delay:160ms}
+ .js .on .l:nth-child(4)>span{transition-delay:240ms}
+
+ /* carro do reformer: a foto desliza no trilho (a máscara fica na imagem: um .f
+    totalmente recortado nunca contaria como visível para o IntersectionObserver) */
+ .js :is(.tempo,.ap,.est__m) .f{background:none}
+ .js :is(.tempo,.ap,.est__m) .f img{clip-path:inset(0 100% 0 0);transform:scale(1.08);transition:clip-path 1100ms var(--ease-carro),transform 1100ms var(--ease-carro)}
+ .js :is(.tempo,.ap,.est__m) .f.on img{clip-path:inset(0);transform:none}
+ .js .est__m .f:nth-child(2) img{transition-delay:120ms}
+ .js .est__m .f:nth-child(3) img{transition-delay:240ms}
+
+ /* mola: cede rápido, volta com leve sobra */
+ .bt,.gr__abas button,.gr__h a,.mx label>span,.publico summary i::after{transition:transform 320ms var(--ease-mola)}
+ .bt:active,.gr__abas button:active,.gr__h a:active,.mx label:active>span{transform:scale(.97);transition:transform 90ms ease-out}
+ .mx label>span::before{transition:clip-path 320ms var(--ease-carro)}
+ .publico details[open] p{animation:cortina 420ms var(--ease-controle)}
+
+ .hero__midia{animation:respira 10s ease-in-out infinite alternate}
+ .topo::before{transition:clip-path 420ms var(--ease-controle)}
+ .menu[open]{animation:cortina 520ms var(--ease-controle)}
+ .barra{transition:transform 520ms var(--ease-controle),visibility 0s 520ms}
+ .barra.on{transition:transform 520ms var(--ease-controle)}
+
+ /* coluna lateral: acende com o progresso da página */
+ .js .coluna{transition:opacity 300ms}
+ .js .coluna i,.js .passo__v i{opacity:.25;transform:translateX(-4px);transition:opacity 420ms calc(var(--i)*18ms),transform 420ms calc(var(--i)*18ms) var(--ease-mola)}
+ .js .coluna i.on,.js .passo.on .passo__v i{opacity:1;transform:none}
+ @supports (animation-timeline:scroll()){
+  .js .coluna i,.js .passo__v i{transition:none;animation:vertebra linear both}
+  .js .coluna i{animation-timeline:scroll(root);animation-range:calc(var(--i)*4%) calc(var(--i)*4% + 5%)}
+  .visita ol{view-timeline:--visita block}
+  .js .passo__v i{animation-timeline:--visita;animation-range:cover calc(18% + var(--i)*2%) cover calc(24% + var(--i)*2%)}
+ }
+}
+.js .coluna.fora{opacity:0}
+
+@media (min-width:960px){
+ @media (prefers-reduced-motion:no-preference){
+  .js .tempo .f.on img{clip-path:inset(0 100% 0 0);transform:scale(1.08)}
+  .js :is(.tempo.ativo,.tempo.passou) .f img,.js :is(.tempo.ativo,.tempo.passou) .f.on img{clip-path:inset(0);transform:none}
+ }
+ @media (prefers-reduced-motion:reduce){
+  .js .tempo .f{opacity:0;transition:opacity 150ms}
+  .js .tempo.ativo .f,.js .tempo.passou .f{opacity:1}
+ }
+}
 </style>
 </head>
 <body>
@@ -491,13 +562,13 @@ html:not(.js) .mapa{display:none}
 
 <main id="inicio">
 <section class="hero" aria-labelledby="h-hero" style="--em: 5.538;">
-<div class="hero__foto"><div class="hero__midia"><picture class="f falta">
-
-
-<img src="assets/img/hero-768.webp" alt="" width="1200" height="1500" fetchpriority="high" decoding="async"></picture></div></div>
+<div class="hero__foto"><div class="hero__midia"><picture class="f ">
+<source type="image/avif" srcset="assets/img/hero-480.avif 480w, assets/img/hero-768.avif 768w, assets/img/hero-1200.avif 1200w, assets/img/hero-1800.avif 1800w" sizes="(min-width:960px) 59vw, max(100vw, 61vh)">
+<source type="image/webp" srcset="assets/img/hero-480.webp 480w, assets/img/hero-768.webp 768w, assets/img/hero-1200.webp 1200w, assets/img/hero-1800.webp 1800w" sizes="(min-width:960px) 59vw, max(100vw, 61vh)">
+<img src="assets/img/hero-768.webp" alt="Pessoa de costas, com as mãos se encontrando entre as escápulas" width="1200" height="1800" fetchpriority="high" decoding="async"></picture></div></div>
 <div class="hero__txt">
 <div class="hero__h"><h1 class="tit-h1" id="h-hero" data-em="" style="--em: 5.538;"><span class="l"><span>Cada</span></span> <span class="l"><span>vértebra no</span></span> <span class="l"><span>seu tempo.</span></span></h1><div class="tit-h1 hero__eco" aria-hidden="true" style="--em: 5.538;"><span class="l"><span>Cada</span></span> <span class="l"><span>vértebra no</span></span> <span class="l"><span>seu tempo.</span></span></div></div>
-<p class="hero__fatos"><span>Jardim Santa Helena, Suzano ·</span> <span>turmas de até 3 pessoas ·</span> <span>seg a sáb</span></p>
+<p class="hero__fatos"><span><span>Jardim Santa Helena, Suzano</span> <span>turmas de até 3 pessoas</span> <span>seg a sáb</span></span></p>
 <a class="bt " href="https://wa.me/5511900000000?text=Ol%C3%A1!%20Vi%20o%20site%20e%20quero%20agendar%20minha%20primeira%20visita%20ao%20est%C3%BAdio." target="_blank" rel="noopener">Agendar visita e avaliação</a>
 </div>
 </section>
@@ -506,25 +577,25 @@ html:not(.js) .mapa{display:none}
 <div class="tit"><h2 id="h-tempos" data-em="" data-in="" style="--em: 7.050;"><span class="l"><span>Quatro tempos</span></span></h2></div>
 <div class="tempos__g">
 <div class="tempo ativo"><div class="tempo__t"><h3>Respirar</h3><p>Tudo começa no ar que entra e sai, sem pressa.</p></div>
-<picture class="f falta" data-in="">
-
-
-<img src="assets/img/m1-768.webp" alt="" width="960" height="1200" loading="lazy" decoding="async"></picture></div>
+<picture class="f " data-in="">
+<source type="image/avif" srcset="assets/img/m1-480.avif 480w, assets/img/m1-768.avif 768w, assets/img/m1-1200.avif 1200w, assets/img/m1-1800.avif 1800w" sizes="(min-width:960px) 40vw, 92vw">
+<source type="image/webp" srcset="assets/img/m1-480.webp 480w, assets/img/m1-768.webp 768w, assets/img/m1-1200.webp 1200w, assets/img/m1-1800.webp 1800w" sizes="(min-width:960px) 40vw, 92vw">
+<img src="assets/img/m1-768.webp" alt="Tronco em ponte, com as costelas abertas" width="960" height="1200" loading="lazy" decoding="async"></picture></div>
 <div class="tempo"><div class="tempo__t"><h3>Centrar</h3><p>Força que nasce no centro do corpo e sustenta o resto.</p></div>
-<picture class="f falta" data-in="">
-
-
-<img src="assets/img/m2-768.webp" alt="" width="960" height="1200" loading="lazy" decoding="async"></picture></div>
+<picture class="f " data-in="">
+<source type="image/avif" srcset="assets/img/m2-480.avif 480w, assets/img/m2-768.avif 768w, assets/img/m2-1200.avif 1200w, assets/img/m2-1800.avif 1800w" sizes="(min-width:960px) 40vw, 92vw">
+<source type="image/webp" srcset="assets/img/m2-480.webp 480w, assets/img/m2-768.webp 768w, assets/img/m2-1200.webp 1200w, assets/img/m2-1800.webp 1800w" sizes="(min-width:960px) 40vw, 92vw">
+<img src="assets/img/m2-768.webp" alt="Pernas estendidas nas alças do reformer" width="960" height="1200" loading="lazy" decoding="async"></picture></div>
 <div class="tempo"><div class="tempo__t"><h3>Alinhar</h3><p>Cada ajuste é pequeno. A soma é que faz diferença.</p></div>
-<picture class="f falta" data-in="">
-
-
-<img src="assets/img/m3-768.webp" alt="" width="960" height="1200" loading="lazy" decoding="async"></picture></div>
+<picture class="f " data-in="">
+<source type="image/avif" srcset="assets/img/m3-480.avif 480w, assets/img/m3-768.avif 768w, assets/img/m3-1200.avif 1200w, assets/img/m3-1800.avif 1800w" sizes="(min-width:960px) 40vw, 92vw">
+<source type="image/webp" srcset="assets/img/m3-480.webp 480w, assets/img/m3-768.webp 768w, assets/img/m3-1200.webp 1200w, assets/img/m3-1800.webp 1800w" sizes="(min-width:960px) 40vw, 92vw">
+<img src="assets/img/m3-768.webp" alt="Costas arqueadas para a frente, com as vértebras em relevo" width="960" height="1200" loading="lazy" decoding="async"></picture></div>
 <div class="tempo"><div class="tempo__t"><h3>Fluir</h3><p>Movimento contínuo, com controle do começo ao fim.</p></div>
-<picture class="f falta" data-in="">
-
-
-<img src="assets/img/m4-768.webp" alt="" width="960" height="1200" loading="lazy" decoding="async"></picture></div>
+<picture class="f " data-in="">
+<source type="image/avif" srcset="assets/img/m4-480.avif 480w, assets/img/m4-768.avif 768w, assets/img/m4-1200.avif 1200w, assets/img/m4-1800.avif 1800w" sizes="(min-width:960px) 40vw, 92vw">
+<source type="image/webp" srcset="assets/img/m4-480.webp 480w, assets/img/m4-768.webp 768w, assets/img/m4-1200.webp 1200w, assets/img/m4-1800.webp 1800w" sizes="(min-width:960px) 40vw, 92vw">
+<img src="assets/img/m4-768.webp" alt="Alongamento lateral sentado no reformer" width="960" height="1200" loading="lazy" decoding="async"></picture></div>
 </div>
 </section>
 
@@ -534,22 +605,22 @@ html:not(.js) .mapa{display:none}
 <article class="ap"><picture class="f " data-in="">
 <source type="image/avif" srcset="assets/img/reformer-480.avif 480w, assets/img/reformer-768.avif 768w, assets/img/reformer-1200.avif 1200w, assets/img/reformer-1800.avif 1800w" sizes="(min-width:960px) 58vw, 95vw">
 <source type="image/webp" srcset="assets/img/reformer-480.webp 480w, assets/img/reformer-768.webp 768w, assets/img/reformer-1200.webp 1200w, assets/img/reformer-1800.webp 1800w" sizes="(min-width:960px) 58vw, 95vw">
-<img src="assets/img/reformer-768.webp" alt="" width="1200" height="1500" loading="lazy" decoding="async"></picture>
+<img src="assets/img/reformer-768.webp" alt="Pessoa deitada no carrinho do reformer, puxando as alças" width="1200" height="1500" loading="lazy" decoding="async"></picture>
 <div class="ap__t"><h3>Reformer</h3><p class="ap__p">Uma cama com carrinho que desliza sobre trilhos, presa a molas de diferentes tensões. A mola ajuda ou desafia, conforme o exercício.</p><p class="ap__b"><b>Bom para</b> começar com apoio, ganhar força com controle.</p></div></article>
 <article class="ap"><picture class="f " data-in="">
 <source type="image/avif" srcset="assets/img/cadillac-480.avif 480w, assets/img/cadillac-768.avif 768w, assets/img/cadillac-1200.avif 1200w, assets/img/cadillac-1800.avif 1800w" sizes="(min-width:960px) 42vw, 95vw">
 <source type="image/webp" srcset="assets/img/cadillac-480.webp 480w, assets/img/cadillac-768.webp 768w, assets/img/cadillac-1200.webp 1200w, assets/img/cadillac-1800.webp 1800w" sizes="(min-width:960px) 42vw, 95vw">
-<img src="assets/img/cadillac-768.webp" alt="" width="1200" height="1500" loading="lazy" decoding="async"></picture>
+<img src="assets/img/cadillac-768.webp" alt="Pessoa suspensa nas barras do Cadillac" width="1200" height="1500" loading="lazy" decoding="async"></picture>
 <div class="ap__t"><h3>Cadillac</h3><p class="ap__p">Também chamado de Trapézio. Uma estrutura alta com barras e molas presas em vários pontos, que permite trabalhar deitado, sentado ou em pé.</p><p class="ap__b"><b>Bom para</b> alongamento assistido e mobilidade.</p></div></article>
 <article class="ap"><picture class="f " data-in="">
 <source type="image/avif" srcset="assets/img/chair-480.avif 480w, assets/img/chair-768.avif 768w, assets/img/chair-1200.avif 1200w, assets/img/chair-1800.avif 1800w" sizes="(min-width:960px) 58vw, 95vw">
 <source type="image/webp" srcset="assets/img/chair-480.webp 480w, assets/img/chair-768.webp 768w, assets/img/chair-1200.webp 1200w, assets/img/chair-1800.webp 1800w" sizes="(min-width:960px) 58vw, 95vw">
-<img src="assets/img/chair-768.webp" alt="" width="1200" height="1500" loading="lazy" decoding="async"></picture>
+<img src="assets/img/chair-768.webp" alt="Chair de madeira e estofado cinza, com o pedal à frente" width="1200" height="1500" loading="lazy" decoding="async"></picture>
 <div class="ap__t"><h3>Chair</h3><p class="ap__p">Um banco compacto com pedal de mola. Pouca base, muito trabalho de equilíbrio.</p><p class="ap__b"><b>Bom para</b> força de pernas e estabilidade.</p></div></article>
 <article class="ap"><picture class="f " data-in="">
 <source type="image/avif" srcset="assets/img/barrel-480.avif 480w, assets/img/barrel-768.avif 768w, assets/img/barrel-1200.avif 1200w, assets/img/barrel-1800.avif 1800w" sizes="(min-width:960px) 42vw, 95vw">
 <source type="image/webp" srcset="assets/img/barrel-480.webp 480w, assets/img/barrel-768.webp 768w, assets/img/barrel-1200.webp 1200w, assets/img/barrel-1800.webp 1800w" sizes="(min-width:960px) 42vw, 95vw">
-<img src="assets/img/barrel-768.webp" alt="" width="1200" height="1500" loading="lazy" decoding="async"></picture>
+<img src="assets/img/barrel-768.webp" alt="Barrel de madeira com arco estofado" width="1200" height="1500" loading="lazy" decoding="async"></picture>
 <div class="ap__t"><h3>Barrel</h3><p class="ap__p">Um arco acolchoado que acompanha a curva da coluna.</p><p class="ap__b"><b>Bom para</b> mobilidade da coluna e abertura do tronco.</p></div></article>
 </section>
 
@@ -570,7 +641,7 @@ html:not(.js) .mapa{display:none}
 <div class="mx__l"><p class="mx__n" aria-hidden="true">Dupla</p><div class="mx__o"><label><input type="radio" name="formato" value="dupla|1x" aria-label="Dupla, 1 vez por semana"><span>1x</span></label><label><input type="radio" name="formato" value="dupla|2x" checked="" aria-label="Dupla, 2 vezes por semana"><span>2x</span></label><label><input type="radio" name="formato" value="dupla|3x" aria-label="Dupla, 3 vezes por semana"><span>3x</span></label></div></div>
 <div class="mx__l"><p class="mx__n" aria-hidden="true">Trio</p><div class="mx__o"><label><input type="radio" name="formato" value="trio|1x" aria-label="Trio, 1 vez por semana"><span>1x</span></label><label><input type="radio" name="formato" value="trio|2x" aria-label="Trio, 2 vezes por semana"><span>2x</span></label><label><input type="radio" name="formato" value="trio|3x" aria-label="Trio, 3 vezes por semana"><span>3x</span></label></div></div>
 </div>
-<div class="mx__f"><a class="bt" id="mx-bt" href="https://wa.me/5511900000000?text=Ol%C3%A1!%20Vi%20o%20site%20e%20quero%20agendar%20minha%20primeira%20visita%20ao%20est%C3%BAdio." target="_blank" rel="noopener">Perguntar sobre dupla, 2x por semana</a><p>Valores enviados pelo WhatsApp.</p></div>
+<div class="mx__f"><a class="bt" id="mx-bt" href="https://wa.me/5511900000000?text=Ol%C3%A1!%20Vi%20o%20site%20e%20quero%20agendar%20minha%20primeira%20visita%20ao%20est%C3%BAdio." target="_blank" rel="noopener">Perguntar sobre dupla 2x</a><p>Valores enviados pelo WhatsApp.</p></div>
 </section>
 
 <section class="s equipe" id="equipe" aria-labelledby="h-equipe">
@@ -594,13 +665,13 @@ html:not(.js) .mapa{display:none}
 <div class="est__m"><picture class="f " data-in="">
 <source type="image/avif" srcset="assets/img/e1-480.avif 480w, assets/img/e1-768.avif 768w, assets/img/e1-1200.avif 1200w, assets/img/e1-1800.avif 1800w" sizes="(min-width:960px) 67vw, 95vw">
 <source type="image/webp" srcset="assets/img/e1-480.webp 480w, assets/img/e1-768.webp 768w, assets/img/e1-1200.webp 1200w, assets/img/e1-1800.webp 1800w" sizes="(min-width:960px) 67vw, 95vw">
-<img src="assets/img/e1-768.webp" alt="" width="1200" height="1500" loading="lazy" decoding="async"></picture><picture class="f " data-in="">
+<img src="assets/img/e1-768.webp" alt="Fileira de reformers junto às janelas" width="1200" height="1500" loading="lazy" decoding="async"></picture><picture class="f " data-in="">
 <source type="image/avif" srcset="assets/img/e2-480.avif 480w, assets/img/e2-768.avif 768w, assets/img/e2-1200.avif 1200w, assets/img/e2-1800.avif 1800w" sizes="(min-width:960px) 33vw, 55vw">
 <source type="image/webp" srcset="assets/img/e2-480.webp 480w, assets/img/e2-768.webp 768w, assets/img/e2-1200.webp 1200w, assets/img/e2-1800.webp 1800w" sizes="(min-width:960px) 33vw, 55vw">
-<img src="assets/img/e2-768.webp" alt="" width="1000" height="1000" loading="lazy" decoding="async"></picture><picture class="f " data-in="">
+<img src="assets/img/e2-768.webp" alt="Reformer ao lado da parede de tijolo" width="1000" height="1000" loading="lazy" decoding="async"></picture><picture class="f " data-in="">
 <source type="image/avif" srcset="assets/img/e3-480.avif 480w, assets/img/e3-768.avif 768w, assets/img/e3-1200.avif 1200w, assets/img/e3-1800.avif 1800w" sizes="(min-width:960px) 33vw, 40vw">
 <source type="image/webp" srcset="assets/img/e3-480.webp 480w, assets/img/e3-768.webp 768w, assets/img/e3-1200.webp 1200w, assets/img/e3-1800.webp 1800w" sizes="(min-width:960px) 33vw, 40vw">
-<img src="assets/img/e3-768.webp" alt="" width="900" height="1500" loading="lazy" decoding="async"></picture>
+<img src="assets/img/e3-768.webp" alt="Salão do estúdio com teto de madeira" width="900" height="1500" loading="lazy" decoding="async"></picture>
 <div class="est__i"><address class="est__e"><span>Rua Exemplo, 123</span> <span>Jardim Santa Helena, Suzano</span> <span>SP, 08674-000</span></address>
 <div class="est__b"><a class="bt bt--ink" href="https://www.google.com/maps/search/?api=1&amp;query=-23.5426,-46.311" target="_blank" rel="noopener">Abrir no Google Maps</a><a class="bt bt--vazado" href="https://waze.com/ul?ll=-23.5426,-46.311&amp;navigate=yes" target="_blank" rel="noopener">Abrir no Waze</a></div></div>
 <div class="mapa escuro"><button type="button" id="mapa"><b>Jardim Santa Helena,<br>Suzano</b><span class="bt">Carregar mapa</span></button></div></div>
@@ -683,7 +754,7 @@ const foto = (b, alt, sizes, [w, h], { herói, cls = "" } = {}) => `<picture cla
 <source type="image/avif" srcset="${srcset(b,"avif")}" sizes="${sizes}">
 <source type="image/webp" srcset="${srcset(b,"webp")}" sizes="${sizes}">
 <img src="${b}-768.webp" alt="${e(alt)}" width="${w}" height="${h}" ${herói ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></picture>`;
-const SZ_HERO = "(min-width:960px) 59vw, 74vh";
+const SZ_HERO = "(min-width:960px) 59vw, max(100vw, 61vh)";
 const A = S.fotos.alt || {};
 
 /* ---------- horários ---------- */
@@ -760,10 +831,10 @@ ${S.demo ? `<div class="faixa" role="note">${t(X.faixa)}</div>` : ""}
 
 <main id="inicio">
 <section class="hero" aria-labelledby="h-hero">
-<div class="hero__foto"><div class="hero__midia">${foto(S.fotos.hero, A.hero, SZ_HERO, [1200,1500], { herói:true })}</div></div>
+<div class="hero__foto"><div class="hero__midia">${foto(S.fotos.hero, A.hero, SZ_HERO, [1200,1800], { herói:true })}</div></div>
 <div class="hero__txt">
 <div class="hero__h"><h1 class="tit-h1" id="h-hero" data-em>${mascaras(linhas(S.slogan, true))}</h1><div class="tit-h1 hero__eco" aria-hidden="true">${mascaras(linhas(S.slogan, true))}</div></div>
-<p class="hero__fatos">${T(X.fatos).split(" · ").map((f, i, a) => `<span>${e(f)}${i < a.length-1 ? " ·" : ""}</span>`).join(" ")}</p>
+<p class="hero__fatos"><span>${T(X.fatos).split(" · ").map(f => `<span>${e(f)}</span>`).join(" ")}</span></p>
 ${cta()}
 </div>
 </section>
@@ -877,7 +948,7 @@ const fontes = () => Promise.all(["800 40px 'Schibsted Grotesk'","500 40px 'Schi
 if (mudou) setTimeout(() => fontes().then(medir), 0);
 
 /* ---------- ?gerar: confere as regras e baixa o arquivo final ---------- */
-if (gerar) { window.EIXO_OK = true; return (async () => {
+if (gerar) { window.SITE_OK = true; return (async () => {
   await new Promise(r => { const l = D.querySelector('link[rel=stylesheet]'); l.sheet ? r() : (l.onload = l.onerror = r); });
   await fontes(); medir();
   const c = H.cloneNode(true);
@@ -893,7 +964,7 @@ if (gerar) { window.EIXO_OK = true; return (async () => {
   [...S.equipe, S.responsavelTecnico].forEach(p => { if (!(fisio ? /CREFITO/i : /CREF(?!ITO)/i).test(p.registro || "")) erros.push(`${p.nome}: falta o registro ${fisio ? "CREFITO" : "CREF"}`); });
   if (!/^https:\/\/[^/]+$/.test(S.url)) erros.push("url: use https:// e tire a barra do fim");
   if (!/^55\d{10,11}$/.test(S.whatsapp)) erros.push("whatsapp: use 55 + DDD + número, só dígitos");
-  if (erros.length) { window.EIXO_ERROS = erros; console.warn(erros); return alert("O arquivo não foi gerado. Corrija no SITE:\n\n" + erros.join("\n")); }
+  if (erros.length) { window.SITE_ERROS = erros; console.warn(erros); return alert("O arquivo não foi gerado. Corrija no SITE:\n\n" + erros.join("\n")); }
   c.classList.remove("js"); if (!c.className) c.removeAttribute("class");
   const a = D.createElement("a");
   a.href = URL.createObjectURL(new Blob(["<!DOCTYPE html>\n" + c.outerHTML.trim() + "\n"], { type:"text/html" }));
@@ -904,6 +975,31 @@ if (gerar) { window.EIXO_OK = true; return (async () => {
 const $ = (s, r = D) => r.querySelector(s), $$ = (s, r = D) => [...r.querySelectorAll(s)];
 const quieto = matchMedia("(prefers-reduced-motion:reduce)").matches;
 const ver = (els, fn, o) => { const io = new IntersectionObserver(l => l.forEach(x => fn(x, io)), o); els.forEach(x => x && io.observe(x)); return io; };
+
+/* entradas: títulos e fotos, uma vez só */
+if (!quieto) {
+  /* a foto do herói chega primeiro; o título sobe 150ms depois, com limite de 1,5s */
+  const pausa = ms => new Promise(r => setTimeout(r, ms));
+  Promise.race([Promise.all([$(".hero img").decode().catch(() => {}), D.fonts.ready]), pausa(1500)]).then(() => pausa(150)).then(() => $(".hero__h").classList.add("on"));
+  const entrar = el => el.classList.add("on");
+  ver($$("[data-in]"), (x, io) => {
+    if (!x.isIntersecting) return;
+    io.unobserve(x.target);
+    const i = $("img", x.target);
+    !i || i.complete ? entrar(x.target) : (i.onload = i.onerror = () => entrar(x.target));
+  }, { threshold:.2 });
+  /* a máscara esconde a foto do carregamento preguiçoso: aqui ele é adiantado em uma tela */
+  ver($$(".f[data-in]"), (x, io) => { if (x.isIntersecting) { $("img", x.target).loading = "eager"; io.unobserve(x.target); } }, { rootMargin:"100% 0px" });
+}
+
+/* coluna lateral: vira a linha do tempo na primeira visita */
+const coluna = $(".coluna");
+ver([$(".visita ol")], x => coluna.classList.toggle("fora", x.isIntersecting), { rootMargin:"-35% 0px -35% 0px" });
+if (!CSS.supports("animation-timeline:scroll()")) {
+  const secs = $$("main>section"), tr = $$("i", coluna);
+  ver(secs, x => { if (x.isIntersecting) { const n = (secs.indexOf(x.target) + 1) / secs.length * tr.length; tr.forEach((k, i) => k.classList.toggle("on", i < n)); } }, { rootMargin:"-50% 0px -50% 0px" });
+  ver($$(".passo"), x => x.isIntersecting && x.target.classList.add("on"), { threshold:.5 });
+}
 
 /* cabeçalho sólido depois de 80px */
 const topo = $("#topo"), marco = D.createElement("i");
@@ -958,9 +1054,14 @@ if (S.video && !quieto && !(navigator.connection || {}).saveData) addEventListen
   const v = D.createElement("video"); Object.assign(v, { muted:true, playsInline:true, loop:true, autoplay:true, preload:"none", src:S.video, poster:$(".hero img").currentSrc });
   v.setAttribute("muted", ""); v.setAttribute("aria-hidden", "true"); v.tabIndex = -1; v.onerror = () => v.remove(); $(".hero__midia").append(v);
 });
-window.EIXO_OK = true;
+window.SITE_OK = true;
 })();
 </script>
+
+
+
+
+
 
 
 

@@ -20,9 +20,9 @@ TINTA = 0.38      # quanto do tom pedra/grafite entra
 LUZ_MEDIA = 118   # brilho médio de todas as fotos (0 a 255): é o que as une
 
 # proporção (largura / altura) e ponto de interesse (x, y de 0 a 1) de cada foto
-PROPORCAO = {"hero": 4/5, "e1": 5/4, "e2": 1, "e3": 4/5, "og": 1200/630}
+PROPORCAO = {"hero": 2/3, "e1": 5/4, "e2": 1, "e3": 4/5, "og": 1200/630}
 FOCO = {}
-BRILHO = {}       # correção por foto, ex.: {"hero": 100}
+BRILHO = {"hero": 78, "m1": 88, "m3": 84}   # correção por foto; o herói é mais escuro para o título ler bem
 
 LARGURAS = (480, 768, 1200, 1800)
 
