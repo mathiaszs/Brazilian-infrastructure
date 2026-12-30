@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR" data-modo="academia" data-config="19fag6v"><head>
+<html lang="pt-BR" data-modo="academia" data-config="1bemapj"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>
@@ -239,7 +239,7 @@ const CONFIG = {
   midia: {
     heroFoto: "midia/hero",       // no celular usa midia/hero-retrato
     heroAlt: "Aluna agachando no salão da academia, com kettlebells e barras em primeiro plano",
-    heroFoco: "60% 50%",          // ponto da foto que não pode ser cortado
+    heroFoco: "60% 36%",          // ponto da foto que não pode ser cortado
     heroVideoMp4: "",             // opcional, ex.: "midia/hero.mp4" (8 a 12 s, 720p, sem áudio)
     heroPoster: "",               // capa do vídeo, ex.: "midia/hero-capa.jpg". Vazio usa a foto
     relogio: ["midia/relogio-06", "midia/relogio-09", "midia/relogio-12", "midia/relogio-18", "midia/relogio-21"],
@@ -457,7 +457,20 @@ const V = (() => {
   let h = 5381; for (const c of JSON.stringify(C)) h = (h * 33 ^ c.charCodeAt(0)) >>> 0;
   const marca = h.toString(36), pronto = raiz.dataset.config === marca;
   const calmo = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  raiz.classList.add("js"); if (!pronto) raiz.classList.add("recria"); if (!calmo) raiz.classList.add("espera");
+  raiz.classList.add("js"); if (!calmo) raiz.classList.add("espera");
+  /* Celular em pé usa o recorte vertical da foto do hero */
+  const RETRATO = "(max-width:599px),(max-width:999px) and (orientation:portrait)";
+  if (!pronto) {
+    raiz.classList.add("recria");
+    /* a página vai ser refeita com a CONFIG nova: adianta a foto certa do hero */
+    const f = C.midia.heroFoto, l = document.createElement("link");
+    if (f) {
+      l.rel = "preload"; l.as = "image"; l.fetchPriority = "high";
+      if (/\.\w+$/.test(f)) l.href = f;
+      else { l.type = "image/avif"; l.imageSizes = "(max-width:999px) 100vw, 58vw"; l.imageSrcset = [640, 1080, 1600].map((w) => `${f}${matchMedia(RETRATO).matches ? "-retrato" : ""}-${w}.avif ${w}w`).join(", "); }
+      document.head.append(l);
+    }
+  }
 
   const DIAS = ["dom", "seg", "ter", "qua", "qui", "sex", "sab"];
   const NOME = { dom: "domingo", seg: "segunda", ter: "terça", qua: "quarta", qui: "quinta", sex: "sexta", sab: "sábado" };
@@ -501,7 +514,7 @@ const V = (() => {
     const t = `Próxima aula: ${acha(C.modalidades, p.a.modalidadeId).nome} ${p.hoje ? "" : p.quando + " "}às ${hh(p.a.inicio)} com ${acha(C.professores, p.a.professorId).nome}`;
     if (e.textContent !== t) { e.textContent = t; e.style.setProperty("--c", `var(--anilha-${p.a.modalidadeId})`); }
   };
-  return { C, modo, marca, pronto, calmo, url, DIAS, NOME, min, hh, agora, soma, diaDe, quando, faixas, situacao, proxima, acha, vivo };
+  return { C, RETRATO, modo, marca, pronto, calmo, url, DIAS, NOME, min, hh, agora, soma, diaDe, quando, faixas, situacao, proxima, acha, vivo };
 })();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -600,7 +613,7 @@ h1{font-size:clamp(2.75rem,11vw,7.25rem);line-height:.97}
 .espera :is(h1,.hero-aba,.hero-sub,.hero-agora,.hero-texto>.botao){visibility:hidden}
 .laje,.linha{background:var(--ruido) 0 .17em,linear-gradient(var(--concreto) 0 0) 0 100%/100% calc(100% - .17em) no-repeat}
 .laje{-webkit-box-decoration-break:clone;box-decoration-break:clone}
-.laje.partida{display:block;padding:0;background:none}
+.laje.partida{display:flow-root;padding:0;background:none}
 .linha{width:max-content}
 .linha-mask{padding-bottom:.12em;margin-bottom:-.12em}
 .hero-sub{margin-top:12px;max-width:34em}
@@ -916,11 +929,30 @@ dialog button{min-height:44px;padding:0 12px;font-weight:600;text-decoration:und
 .aviso-config button{min-height:44px;font-weight:600;text-decoration:underline}
 
 @media(max-width:387px){h1{font-stretch:118%}}
+@media(max-width:359px){
+  :root{--t3:1.8rem;--t4:2.1rem;--t5:2.55rem}
+  h1{font-size:12vw}.final h2{font-size:11.2vw}
+  .planos tbody tr{grid-template-columns:1fr}.planos .p-preco{grid-column:1;grid-row:2;margin-top:6px;text-align:left}
+}
+/* Celular com a barra do navegador aberta: aperta os vãos para o botão caber sem rolar */
+@media(max-width:599px) and (max-height:700px){
+  .hero{grid-template-rows:minmax(30svh,1fr) auto}
+  .hero-texto{padding-top:8px}
+  .hero-sub{margin-top:8px;line-height:1.42}
+  .hero-agora{margin:10px 0 12px}
+  [data-modo=ct] h1{font-size:min(2.5rem,12vw)}
+}
 @media(min-width:600px) and (max-width:999px){
   :root{--margem:40px}
   .hero-foto{max-height:80vw}.hero .botao{width:auto}
   .parada-hora,.palco-hora{font-size:26vw}
   .galeria{grid-auto-columns:60%}.escada{grid-template-columns:46%;grid-auto-columns:34%}
+}
+
+/* Celular deitado */
+@media(min-width:600px) and (max-width:999px) and (orientation:landscape){
+  .hero{grid-template-rows:minmax(64svh,auto) auto}
+  h1{font-size:min(11vw,19svh)}
 }
 
 /* Computador */
@@ -929,7 +961,7 @@ dialog button{min-height:44px;padding:0 12px;font-weight:600;text-decoration:und
   html{scroll-padding-top:calc(var(--topo) + 24px)}
   .topo{position:sticky;top:0;background:color-mix(in srgb,var(--concreto) 97%,transparent)}
   .selo{padding-left:20px}
-  .topo-nav,.topo-botao{display:flex}.topo-nav{margin-left:auto}
+  .topo-nav,.topo-botao{display:flex;white-space:nowrap}.topo-nav{margin-left:auto}
   .topo-botao{min-height:44px;padding-block:6px}
   .abre-menu,.barra,.conta{display:none!important}
   .marca{font-size:1.1875rem}
@@ -941,8 +973,9 @@ dialog button{min-height:44px;padding:0 12px;font-weight:600;text-decoration:und
   h1{font-size:min(clamp(2.75rem,11vw,7.25rem),15.5svh)}
   [data-modo=ct] h1{font-size:min(clamp(2.75rem,11vw,6.25rem),13.5svh)}
   .laje,.linha{padding-right:.14em}
-  .hero-sub{margin-top:28px;max-width:26em}
-  .hero-agora{grid-template-columns:auto;justify-content:start;margin:24px 0 28px;max-width:26em}
+  .hero-sub,.hero-agora{max-width:min(26em,calc((100% - 144px)*5/7 + 96px))}
+  .hero-sub{margin-top:28px}
+  .hero-agora{grid-template-columns:auto;justify-content:start;margin:24px 0 28px}
   .hero-agora .elo{max-width:none}
   .hero .botao{width:auto;min-height:60px;padding-inline:32px}
   .prova{display:flex;padding-block:26px 64px}
@@ -1074,18 +1107,42 @@ dialog button{min-height:44px;padding:0 12px;font-weight:600;text-decoration:und
 
 ::view-transition-group(*){animation-duration:.2s}
 ::view-transition-old(root),::view-transition-new(root){animation:none}
+@media(min-width:1000px) and (max-width:1199px){
+  :root{--t1:1.35rem;--t2:1.7rem;--t3:2.2rem;--t4:3.1rem;--t5:4rem;--margem:40px}
+  .topo-nav ul{gap:0}.topo-nav a{padding:0 9px}
+  .aula b{font-size:1rem}
+}
+/* Notebook, tela baixa: o título encolhe só o necessário para o botão caber inteiro */
+@media(min-width:1000px) and (max-height:830px){
+  .hero-texto{padding-block:24px}
+  .hero-aba{margin-bottom:18px}
+  h1{font-size:clamp(2.75rem,(100svh - 432px)/2.91,min(11vw,7.25rem))}
+  [data-modo=ct] h1{font-size:clamp(2.75rem,(100svh - 432px)/2.91,min(11vw,6.25rem))}
+  .hero-sub{margin-top:18px}
+  .hero-agora{margin:16px 0 20px}
+}
+@media(min-width:1000px) and (max-height:740px){
+  .vivo{min-height:0}
+  .vivo .relogio-topo{padding-top:16px}.vivo .relogio-topo p{margin-top:6px}
+  .vivo .palco-hora{font-size:min(24vw,66vh - 232px)}
+  .vivo .paradas{min-height:0;padding-block:14px 16px}
+  .vivo .parada-aulas{gap:8px 24px}
+  .vivo .movimento{margin-top:12px}
+  .vivo .regua-horas span{height:34px}.vivo .regua-horas i{height:9px}
+}
+@media(min-width:1000px) and (max-width:1199px) and (max-height:830px){h1,[data-modo=ct] h1{font-size:clamp(2.75rem,(100svh - 484px)/2.91,6.25rem)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after,::view-transition-old(*),::view-transition-new(*),::view-transition-group(*){animation:none!important;transition:none!important}}
 @media print{.barra,.selo,.topo-botao,.mapa{display:none!important}}
 </style>
 <script defer="" src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
 <script defer="" src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/ScrollTrigger.min.js"></script>
 <script defer="" src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/SplitText.min.js"></script>
-<title data-cabeca="">Contrapeso Academia: musculação e aulas no Jardim Primavera, Suzano</title><meta data-cabeca="" name="description" content="Veja a grade da semana, os planos e o espaço, e marque a aula experimental pelo WhatsApp."><meta data-cabeca="" name="theme-color" content="#E6E5E1"><meta data-cabeca="" name="robots" content="noindex"><link data-cabeca="" rel="canonical" href="https://contrapeso-academia.example/"><meta data-cabeca="" property="og:type" content="website"><meta data-cabeca="" property="og:locale" content="pt_BR"><meta data-cabeca="" property="og:site_name" content="Contrapeso Academia"><meta data-cabeca="" property="og:title" content="Contrapeso Academia: musculação e aulas no Jardim Primavera, Suzano"><meta data-cabeca="" property="og:description" content="Veja a grade da semana, os planos e o espaço, e marque a aula experimental pelo WhatsApp."><meta data-cabeca="" property="og:image" content="https://contrapeso-academia.example/midia/capa-whatsapp.jpg"><meta data-cabeca="" property="og:image:width" content="1200"><meta data-cabeca="" property="og:image:height" content="630"><meta data-cabeca="" property="og:url" content="https://contrapeso-academia.example/"><meta data-cabeca="" name="twitter:card" content="summary_large_image"><script data-cabeca="" type="application/ld+json">{"@context":"https://schema.org","@type":"ExerciseGym","name":"Contrapeso Academia","description":"Veja a grade da semana, os planos e o espaço, e marque a aula experimental pelo WhatsApp.","url":"https://contrapeso-academia.example/","image":"https://contrapeso-academia.example/midia/capa-whatsapp.jpg","telephone":"+5511900000000","priceRange":"R$ 30 a R$ 139","address":{"@type":"PostalAddress","streetAddress":"Rua de Exemplo, 123","addressLocality":"Suzano","addressRegion":"SP","postalCode":"08600-000","addressCountry":"BR"},"geo":{"@type":"GeoCoordinates","latitude":-23.5428,"longitude":-46.3108},"hasMap":"https://www.google.com/maps/search/?api=1&query=-23.5428,-46.3108","openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["https://schema.org/Monday","https://schema.org/Tuesday","https://schema.org/Wednesday","https://schema.org/Thursday","https://schema.org/Friday"],"opens":"06:00","closes":"22:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":["https://schema.org/Saturday"],"opens":"08:00","closes":"14:00"}],"sameAs":["https://www.instagram.com/contrapesoacademia.exemplo/"]}</script><style data-cabeca="" id="cores">:root{--concreto:#E6E5E1;--concreto-2:#D9D8D3;--grafite:#23262B;--aco:#5A5F66;--borracha:#2F3237;--acao:#C8372D;--sobre-acao:#FFFFFF;--botao:#C8372D;--sobre-botao:#FFFFFF;--anilha-musculacao:#C8372D;--sobre-musculacao:#FFFFFF;--anilha-funcional:#2450A6;--sobre-funcional:#FFFFFF;--anilha-bike:#E9B423;--sobre-bike:#23262B;--anilha-mobilidade:#2F7D4F;--sobre-mobilidade:#FFFFFF;--selo:24px}</style></head>
+<title data-cabeca="">Contrapeso Academia: musculação e aulas no Jardim Primavera, Suzano</title><meta data-cabeca="" name="description" content="Veja a grade da semana, os planos e o espaço, e marque a aula experimental pelo WhatsApp."><meta data-cabeca="" name="theme-color" content="#E6E5E1"><link data-cabeca="" rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='10.5' fill='none' stroke='%23C8372D' stroke-width='10'/%3E%3C/svg%3E"><meta data-cabeca="" name="robots" content="noindex"><link data-cabeca="" rel="canonical" href="https://contrapeso-academia.example/"><meta data-cabeca="" property="og:type" content="website"><meta data-cabeca="" property="og:locale" content="pt_BR"><meta data-cabeca="" property="og:site_name" content="Contrapeso Academia"><meta data-cabeca="" property="og:title" content="Contrapeso Academia: musculação e aulas no Jardim Primavera, Suzano"><meta data-cabeca="" property="og:description" content="Veja a grade da semana, os planos e o espaço, e marque a aula experimental pelo WhatsApp."><meta data-cabeca="" property="og:image" content="https://contrapeso-academia.example/midia/capa-whatsapp.jpg"><meta data-cabeca="" property="og:image:width" content="1200"><meta data-cabeca="" property="og:image:height" content="630"><meta data-cabeca="" property="og:url" content="https://contrapeso-academia.example/"><meta data-cabeca="" name="twitter:card" content="summary_large_image"><script data-cabeca="" type="application/ld+json">{"@context":"https://schema.org","@type":"ExerciseGym","name":"Contrapeso Academia","description":"Veja a grade da semana, os planos e o espaço, e marque a aula experimental pelo WhatsApp.","url":"https://contrapeso-academia.example/","image":"https://contrapeso-academia.example/midia/capa-whatsapp.jpg","telephone":"+5511900000000","priceRange":"R$ 30 a R$ 139","address":{"@type":"PostalAddress","streetAddress":"Rua de Exemplo, 123","addressLocality":"Suzano","addressRegion":"SP","postalCode":"08600-000","addressCountry":"BR"},"geo":{"@type":"GeoCoordinates","latitude":-23.5428,"longitude":-46.3108},"hasMap":"https://www.google.com/maps/search/?api=1&query=-23.5428,-46.3108","openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["https://schema.org/Monday","https://schema.org/Tuesday","https://schema.org/Wednesday","https://schema.org/Thursday","https://schema.org/Friday"],"opens":"06:00","closes":"22:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":["https://schema.org/Saturday"],"opens":"08:00","closes":"14:00"}],"sameAs":["https://www.instagram.com/contrapesoacademia.exemplo/"]}</script><style data-cabeca="" id="cores">:root{--concreto:#E6E5E1;--concreto-2:#D9D8D3;--grafite:#23262B;--aco:#5A5F66;--borracha:#2F3237;--acao:#C8372D;--sobre-acao:#FFFFFF;--botao:#C8372D;--sobre-botao:#FFFFFF;--anilha-musculacao:#C8372D;--sobre-musculacao:#FFFFFF;--anilha-funcional:#2450A6;--sobre-funcional:#FFFFFF;--anilha-bike:#E9B423;--sobre-bike:#23262B;--anilha-mobilidade:#2F7D4F;--sobre-mobilidade:#FFFFFF;--selo:24px}</style></head>
 <body>
 <div id="site"><a class="pula" href="#conteudo">Pular para o conteúdo</a>
 <header class="topo malha" id="topo"><div class="topo-linha"><a class="marca" href="#topo">Contrapeso Academia</a><nav class="topo-nav" aria-label="Principal"><ul><li><a href="#grade">Grade</a></li><li><a href="#planos">Planos</a></li><li><a href="#espaco">Espaço</a></li><li><a href="#equipe">Equipe</a></li><li><a href="#chegar">Como chegar</a></li></ul></nav><a class="botao topo-botao" href="#primeira-aula">Marcar aula</a><a class="abre-menu" href="#rodape" data-menu="">Menu</a></div></header>
 <main id="conteudo">
-<section class="hero malha" id="inicio" aria-labelledby="t-hero"><div class="hero-foto"><div class="quadro " style="aspect-ratio:4/5"><picture><source type="image/avif" media="(max-width:999px)" srcset="midia/hero-retrato-640.avif 640w, midia/hero-retrato-1080.avif 1080w, midia/hero-retrato-1600.avif 1600w" sizes="(max-width:999px) 100vw, 58vw"><source type="image/webp" media="(max-width:999px)" srcset="midia/hero-retrato-640.webp 640w, midia/hero-retrato-1080.webp 1080w, midia/hero-retrato-1600.webp 1600w" sizes="(max-width:999px) 100vw, 58vw"><source type="image/jpeg" media="(max-width:999px)" srcset="midia/hero-retrato-640.jpg 640w, midia/hero-retrato-1080.jpg 1080w, midia/hero-retrato-1600.jpg 1600w" sizes="(max-width:999px) 100vw, 58vw"><source type="image/avif" srcset="midia/hero-640.avif 640w, midia/hero-1080.avif 1080w, midia/hero-1600.avif 1600w" sizes="(max-width:999px) 100vw, 58vw"><source type="image/webp" srcset="midia/hero-640.webp 640w, midia/hero-1080.webp 1080w, midia/hero-1600.webp 1600w" sizes="(max-width:999px) 100vw, 58vw"><img src="midia/hero-1080.jpg" srcset="midia/hero-640.jpg 640w, midia/hero-1080.jpg 1080w, midia/hero-1600.jpg 1600w" sizes="(max-width:999px) 100vw, 58vw" alt="Aluna agachando no salão da academia, com kettlebells e barras em primeiro plano" width="1600" height="2000" fetchpriority="high" decoding="async" style="object-position:60% 50%"></picture></div></div>
+<section class="hero malha" id="inicio" aria-labelledby="t-hero"><div class="hero-foto"><div class="quadro " style="aspect-ratio:4/5"><picture><source type="image/avif" media="(max-width:599px),(max-width:999px) and (orientation:portrait)" srcset="midia/hero-retrato-640.avif 640w, midia/hero-retrato-1080.avif 1080w, midia/hero-retrato-1600.avif 1600w" sizes="(max-width:999px) 100vw, 58vw"><source type="image/webp" media="(max-width:599px),(max-width:999px) and (orientation:portrait)" srcset="midia/hero-retrato-640.webp 640w, midia/hero-retrato-1080.webp 1080w, midia/hero-retrato-1600.webp 1600w" sizes="(max-width:999px) 100vw, 58vw"><source type="image/jpeg" media="(max-width:599px),(max-width:999px) and (orientation:portrait)" srcset="midia/hero-retrato-640.jpg 640w, midia/hero-retrato-1080.jpg 1080w, midia/hero-retrato-1600.jpg 1600w" sizes="(max-width:999px) 100vw, 58vw"><source type="image/avif" srcset="midia/hero-640.avif 640w, midia/hero-1080.avif 1080w, midia/hero-1600.avif 1600w" sizes="(max-width:999px) 100vw, 58vw"><source type="image/webp" srcset="midia/hero-640.webp 640w, midia/hero-1080.webp 1080w, midia/hero-1600.webp 1600w" sizes="(max-width:999px) 100vw, 58vw"><img src="midia/hero-1080.jpg" srcset="midia/hero-640.jpg 640w, midia/hero-1080.jpg 1080w, midia/hero-1600.jpg 1600w" sizes="(max-width:999px) 100vw, 58vw" alt="Aluna agachando no salão da academia, com kettlebells e barras em primeiro plano" width="1600" height="2000" fetchpriority="high" decoding="async" style="object-position:60% 36%"></picture></div></div>
 <div class="hero-texto"><div class="hero-aba"><p class="chip" data-status=""><i></i><span>Seg a sex 6h às 22h, sáb 8h às 14h</span></p></div><h1 id="t-hero"><span class="laje">Treino sério, sem&nbsp;pose.</span></h1><p class="hero-sub">Musculação e aulas no Jardim Primavera. A primeira aula é por nossa conta: você escolhe o horário.</p>
 <div class="hero-agora"><p class="proxima so-js" data-proxima="" aria-live="polite"></p><a class="elo" href="#grade">Ver a grade da semana</a></div><a class="botao" href="#primeira-aula">Marcar aula experimental</a></div></section><script>V.vivo()</script>
 <ul class="prova"><li>4,9 no Google com 312 avaliações (exemplo)</li><li>Desde 2014 no bairro (exemplo)</li><li>Aceitamos Wellhub e TotalPass</li></ul>
@@ -1167,7 +1224,7 @@ const M = (() => {
     const s = (b, e) => [640, 1080, 1600].map((l) => `${b}-${l}.${e} ${l}w`).join(", ");
     const fontes = (b, m = "", l = ["avif", "webp"]) => cada(l, (e) => `<source type="image/${e.replace("jpg", "jpeg")}"${m} srcset="${s(b, e)}" sizes="${sizes}">`);
     const dentro = !f ? falta : /\.\w+$/.test(f) ? `<img class="crua" src="${f}" ${at}>`
-      : `<picture>${retrato ? fontes(f + "-retrato", ' media="(max-width:999px)"', ["avif", "webp", "jpg"]) : ""}${fontes(f)}<img src="${f}-1080.jpg" srcset="${s(f, "jpg")}" sizes="${sizes}" ${at}></picture>`;
+      : `<picture>${retrato ? fontes(f + "-retrato", ` media="${V.RETRATO}"`, ["avif", "webp", "jpg"]) : ""}${fontes(f)}<img src="${f}-1080.jpg" srcset="${s(f, "jpg")}" sizes="${sizes}" ${at}></picture>`;
     return `<div class="quadro ${classe}" style="aspect-ratio:${w}/${h}">${dentro}</div>`;
   };
 
@@ -1262,7 +1319,7 @@ ${a.length ? `<ul class="parada-aulas" aria-label="Aulas nessa faixa">${cada(a, 
       openingHoursSpecification: C.horarios.map((x) => ({ "@type": "OpeningHoursSpecification", dayOfWeek: x.dias.map((d) => "https://schema.org/" + EN[d]), opens: x.abre, closes: x.fecha })), sameAs: [`https://www.instagram.com/${C.contato.instagram}/`],
       ...(!demo && a.total && { aggregateRating: { "@type": "AggregateRating", ratingValue: a.nota, reviewCount: a.total, bestRating: 5 } }) };
     const og = { "og:type": "website", "og:locale": "pt_BR", "og:site_name": N.nome, "og:title": C.seo.titulo, "og:description": C.seo.descricao, "og:image": capa, "og:image:width": 1200, "og:image:height": 630, ...(url && { "og:url": url }) };
-    return `<title>${H(C.seo.titulo)}</title><meta name="description" content="${H(C.seo.descricao)}"><meta name="theme-color" content="${C.cores.base}">${ex('<meta name="robots" content="noindex">')}${url ? `<link rel="canonical" href="${url}">` : ""}${cada(Object.entries(og), ([k, v]) => `<meta property="${k}" content="${H(v)}">`)}<meta name="twitter:card" content="summary_large_image"><script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}<\/script><style id="cores">${cores()}</style>`.replace(/<(title|meta|link|script|style)\b/g, '<$1 data-cabeca');
+    return `<title>${H(C.seo.titulo)}</title><meta name="description" content="${H(C.seo.descricao)}"><meta name="theme-color" content="${C.cores.base}"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='10.5' fill='none' stroke='${encodeURIComponent(C.cores.acao)}' stroke-width='10'/%3E%3C/svg%3E">${ex('<meta name="robots" content="noindex">')}${url ? `<link rel="canonical" href="${url}">` : ""}${cada(Object.entries(og), ([k, v]) => `<meta property="${k}" content="${H(v)}">`)}<meta name="twitter:card" content="summary_large_image"><script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}<\/script><style id="cores">${cores()}</style>`.replace(/<(title|meta|link|script|style)\b/g, '<$1 data-cabeca');
   };
   const corpo = () => [cabecalho(), '<main id="conteudo">', hero(), prova(), relogio(), grade(), modalidades(), espaco(), equipe(), lutas ? graduacao() : "", montador(), planos(), avaliacoes(), duvidas(), chegar(), final(), "</main>", rodape(), fixos()].join("\n");
   return { cabeca, corpo, zap, H, cor, mod, prof, nobre, falta, SEMANA, CURTO, lutas };
@@ -1282,7 +1339,7 @@ ${a.length ? `<ul class="parada-aulas" aria-label="Aulas nessa faixa">${cada(a, 
   /* Devolve o index.html com o HTML refeito a partir da CONFIG (usado por ?exportar e pela barra). */
   window.exportar = () => {
     escreve();
-    const d = raiz.cloneNode(true); d.removeAttribute("class"); d.dataset.config = V.marca;
+    const d = raiz.cloneNode(true); d.removeAttribute("class"); $("link[rel=preload]", d)?.remove(); d.dataset.config = V.marca;
     return "<!DOCTYPE html>\n" + d.outerHTML + "\n";
   };
   if (url.has("exportar")) return raiz.classList.remove("recria", "espera");
@@ -1469,14 +1526,17 @@ ${a.length ? `<ul class="parada-aulas" aria-label="Aulas nessa faixa">${cada(a, 
     cena.classList.add("vivo"); atual = -1;
   };
   const desmonta = () => { cena.classList.remove("vivo"); cena.dataset.clima = C.relogio[0].clima; palco.replaceChildren(); mostrador.textContent = ""; acende(-1); };
+  /* Tela baixa demais (celular deitado): fica a lista empilhada */
+  const emPe = matchMedia("(max-width:999px) and (min-height:540px)");
   const noCelular = () => {
     if (olho) { olho.disconnect(); olho = null; desmonta(); }
-    if (calmo || !celular.matches) return;
+    if (calmo || !emPe.matches) return;
     monta(); vai(0);
-    olho = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && vai(Math.max(0, paradas.indexOf(e.target.parentNode)))), { threshold: .6, rootMargin: "-55% 0px 0px" });
-    $$(".relogio-topo, .parada-texto").forEach((e) => olho.observe(e));
+    /* limiar 0,6: troca quando a parada ocupa 60% do espaço livre abaixo do palco, em qualquer altura de tela */
+    olho = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && vai(Math.max(0, paradas.indexOf(e.target)))), { rootMargin: "-72% 0px -27%" });
+    $$(".relogio-topo, .parada").forEach((e) => olho.observe(e));
   };
-  noCelular(); celular.addEventListener("change", noCelular);
+  noCelular(); emPe.addEventListener("change", noCelular);
 
   /* GSAP: título do hero e relógio no computador. Se não carregar em 900 ms, o título aparece parado. */
   const solta = () => raiz.classList.remove("espera"), prazo = setTimeout(solta, 900);
@@ -1485,7 +1545,7 @@ ${a.length ? `<ul class="parada-aulas" aria-label="Aulas nessa faixa">${cada(a, 
     if (!gsap || calmo) return solta();
     if (ScrollTrigger) {
       gsap.registerPlugin(ScrollTrigger);
-      gsap.matchMedia().add("(min-width:1000px) and (prefers-reduced-motion:no-preference)", () => {
+      gsap.matchMedia().add("(min-width:1000px) and (min-height:580px) and (prefers-reduced-motion:no-preference)", () => {
         monta(); vai(0, gsap);
         const n = paradas.length - 1, x = (k) => (horaDe[k] + .5) / horas.length * 100;
         const tl = gsap.timeline({
@@ -1496,7 +1556,7 @@ ${a.length ? `<ul class="parada-aulas" aria-label="Aulas nessa faixa">${cada(a, 
         for (let k = 1; k <= n; k++) tl.to(cursor, { xPercent: x(k) });
         document.fonts.ready.then(() => ScrollTrigger.refresh());
         if (location.hash.length > 1) requestAnimationFrame(() => $(location.hash)?.scrollIntoView());
-        return desmonta;
+        return () => { desmonta(); noCelular(); };
       });
     }
     if (!SplitText || !raiz.classList.contains("espera")) return solta();
