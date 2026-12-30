@@ -20,7 +20,8 @@ O `?gerar` também confere as regras. No regime `fisioterapia`, ele não gera o 
 
 ## Antes de publicar
 
-- `url` precisa ser o endereço final do site. A imagem do preview do WhatsApp depende dele.
+- `url` precisa ser o endereço final do site. A imagem do preview do WhatsApp depende dele. A demonstração está com `https://eixo-pilates-demo.netlify.app`: use esse nome no Netlify ou troque o campo e rode o `?gerar`.
+- As fotos da demonstração são de banco de imagens (veja `ferramentas/CREDITOS.md`). Troque as que têm gente, principalmente o retrato da equipe.
 - Avaliações: use só as reais, copiadas do Google. No regime `fisioterapia`, o nome do autor só aparece com `autorizado: true`, que exige autorização por escrito. Confirme a regra atual com o CREFITO-3.
 - Sem avaliações e com `demo: false`, a seção "O que dizem" some. O exemplo aparece só na demonstração.
 - Vídeo: coloque o arquivo em `assets/video` e preencha `video`. Até 700 KB, de 6 a 10 segundos, sem som.

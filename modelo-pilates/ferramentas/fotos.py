@@ -22,9 +22,10 @@ LUZ_MEDIA = 118   # brilho médio de todas as fotos (0 a 255): é o que as une
 # proporção (largura / altura) e ponto de interesse (x, y de 0 a 1) de cada foto
 PROPORCAO = {"hero": 2/3, "e1": 5/4, "e2": 1, "e3": 4/5, "og": 1200/630}
 FOCO = {}
-BRILHO = {"hero": 78, "m1": 88, "m3": 84}   # correção por foto; o herói é mais escuro para o título ler bem
+BRILHO = {"hero": 78, "m1": 88, "m3": 84, "p1": 84}   # correção por foto; o herói é mais escuro para o título ler bem
 
-LARGURAS = (480, 768, 1200, 1800)
+# largura: qualidade AVIF. As maiores vão para telas densas, que toleram mais compressão.
+LARGURAS = {480: 50, 768: 48, 1200: 39, 1800: 38}
 
 
 def tratar(im, nome):
@@ -65,9 +66,9 @@ def main():
             print(f"og.jpg {(saida / 'og.jpg').stat().st_size // 1024} KB")
             continue
         pesos = []
-        for w in LARGURAS:
+        for w, q in LARGURAS.items():
             v = im if im.width <= w else im.resize((w, round(im.height * w / im.width)), Image.LANCZOS)
-            v.save(saida / f"{nome}-{w}.avif", quality=48, speed=4)
+            v.save(saida / f"{nome}-{w}.avif", quality=q, speed=4)
             v.save(saida / f"{nome}-{w}.webp", quality=68, method=6)
             pesos.append(f"{w}: {(saida / f'{nome}-{w}.avif').stat().st_size // 1024} KB")
         print(nome, f"original {im.width}px |", ", ".join(pesos))
